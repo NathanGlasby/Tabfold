@@ -129,6 +129,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate 
         popover.contentSize = controller.view.fittingSize
         self.popover = popover
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        controller.view.window?.makeKey()
     }
 
     func popoverDidClose(_ notification: Notification) { popover = nil }
