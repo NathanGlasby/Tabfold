@@ -8,6 +8,7 @@ let package = Package(
     targets: [
         .target(name: "TabfoldCore"),
         .executableTarget(name: "Tabfold", dependencies: ["TabfoldCore"]),
-        .testTarget(name: "TabfoldCoreTests", dependencies: ["TabfoldCore"])
+        .testTarget(name: "TabfoldCoreTests", dependencies: ["TabfoldCore"]),
+        .testTarget(name: "TabfoldAppTests", dependencies: ["Tabfold", "TabfoldCore"])
     ]
 )

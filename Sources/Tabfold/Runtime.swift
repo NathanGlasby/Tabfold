@@ -87,6 +87,7 @@ final class Runtime {
     @ObservationIgnored let probe = ActivityProbe()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var resetIcon: Task<Void, Never>?
     @ObservationIgnored private var automaticTask = false
     @ObservationIgnored private var previousScan = Date.distantPast
     @ObservationIgnored var showWindow: (Pane) -> Void = { _ in }
@@ -97,17 +98,43 @@ final class Runtime {
     var loginError: String?
     var connected = false
     var missingTool: String?
+    private(set) var completion: String?
+    var menuIcon: Glyph {
+        if completion != nil { return .complete }
+        return organizer.memory.settings.enabled ? .brand : .paused
+    }
     let demonstration: Bool
 
     init(organizer: Organizer = Organizer(), demonstration: Bool = false) {
         self.organizer = organizer
         self.demonstration = demonstration
+        organizer.didGroup = { [weak self] message in self?.showCheckmark(message) }
         if !demonstration {
             let installed = Executables.installed()
             if installed.ardia == nil { missingTool = "Install the Ardia CLI." }
             else if installed.codex == nil { missingTool = "Install the Codex CLI." }
             else if installed.schema == nil { missingTool = "Use the packaged Tabfold app." }
         }
+    }
+
+    /// Change the actual status item image once, then restore the current
+    /// idle or paused image. A second completion extends the same interval.
+    func showCheckmark(_ message: String = "Icon preview", for duration: Duration = .seconds(20)) {
+        resetIcon?.cancel()
+        completion = message
+        onChange()
+        resetIcon = Task { [weak self] in
+            do { try await Task.sleep(for: duration) } catch { return }
+            guard !Task.isCancelled, let self else { return }
+            self.completion = nil
+            self.onChange()
+        }
+    }
+
+    private func clearCheckmark() {
+        resetIcon?.cancel()
+        resetIcon = nil
+        completion = nil
     }
 
     func start() {
@@ -189,6 +216,8 @@ final class Runtime {
 
     func undo() {
         guard !demonstration, task == nil, organizer.canUndo else { return }
+        clearCheckmark()
+        onChange()
         task = Task { [weak self] in
             guard let self else { return }
             await organizer.undo { self.probe.sample() }
@@ -199,7 +228,9 @@ final class Runtime {
 
     func edit(_ change: (inout Settings) -> Void) {
         if organizer.phase == .thinking { task?.cancel() }
+        let enabled = organizer.memory.settings.enabled
         organizer.configure(change)
+        if enabled != organizer.memory.settings.enabled { clearCheckmark() }
         onChange()
     }
 
@@ -208,6 +239,7 @@ final class Runtime {
 
     func stop() {
         timer?.invalidate()
+        clearCheckmark()
         if organizer.phase != .applying && organizer.phase != .restoring { task?.cancel() }
     }
 }

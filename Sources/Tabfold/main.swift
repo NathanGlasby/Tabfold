@@ -101,12 +101,12 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate 
 
     private func updateStatus() {
         guard let button = item?.button else { return }
-        let icon: Glyph = runtime.organizer.memory.settings.enabled ? .brand : .paused
+        let icon = runtime.menuIcon
         if lastImage != icon {
             button.image = icon.image(edge: 21)
             lastImage = icon
         }
-        button.toolTip = "Tabfold · " + runtime.headline
+        button.toolTip = "Tabfold · " + (runtime.completion ?? runtime.headline)
     }
 
     @objc private func clicked() {

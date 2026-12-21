@@ -1,10 +1,12 @@
 import SwiftUI
 import AppKit
+import TabfoldCore
 
 enum Glyph: String {
-    case brand, paused, stack, clock, settings, shield, arrow, folder, undo, pause, play, close, quit, refresh, external
+    case brand, complete, paused, stack, clock, settings, shield, arrow, folder, undo, pause, play, close, quit, refresh, external
     var paths: String {
         switch self {
+        case .complete: #"<path fill="black" stroke="none" fill-rule="evenodd" d="M1.4 6.5a3 3 0 0 1 3-3h5.5l2.5 2.4h7.2a3 3 0 0 1 3 3v8.7a3 3 0 0 1-3 3H4.4a3 3 0 0 1-3-3zM6 13.2l4.3 4.3 7.8-7.8-1.8-1.8-6 6-2.5-2.5z"/>"#
         case .brand: #"<path d="M2.5 6.5a2 2 0 0 1 2-2h5L12 7h7.5a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/><path d="M3 11.5h18M7 15.5h4"/>"#
         case .paused: #"<path d="M10 19.5H4.5a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h5L12 7h7.5a2 2 0 0 1 2 2v1M3 11.5h8M15.5 14v6M20.5 14v6"/>"#
         case .stack: #"<rect x="3" y="8" width="18" height="13" rx="2.7"/><path d="M5.5 4.5h13M9 1.5h6"/>"#
@@ -31,6 +33,19 @@ enum Glyph: String {
         result.size = NSSize(width: edge, height: edge)
         result.isTemplate = true
         return result
+    }
+}
+
+/// Use the same native symbol as the Ardia sidebar when one is available.
+struct GroupMark: View {
+    let icon: SidebarIcon
+    var body: some View {
+        if let name = icon.symbol, let image = NSImage(systemSymbolName: name, accessibilityDescription: nil) {
+            Image(nsImage: image).renderingMode(.template).resizable().scaledToFit()
+                .frame(width: 16, height: 16).accessibilityHidden(true)
+        } else {
+            Icon(.folder)
+        }
     }
 }
 

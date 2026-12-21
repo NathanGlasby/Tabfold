@@ -32,5 +32,6 @@ struct IntegrationTests {
         print("Luna sample: \(response.groups)")
         #expect(plan.ids == ["a","b"])
         #expect(plan.operations.count == 1)
+        #expect(plan.moves.first?.icon == .code)
     }
 }

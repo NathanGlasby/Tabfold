@@ -2,7 +2,7 @@
 
 Tabfold groups related tabs in Ardia while you browse on a Mac. It lives in the menu bar. Click the folder to see your groups, pause automatic grouping, organize the current window or undo the last change.
 
-Tabfold is an independent project. It has no affiliation with Ardia or OpenAI.
+Tabfold is an independent project. It has no affiliation with Ardia, OpenAI or Thaw.
 
 <img src="Previews/Overview.png" width="720" alt="Tabfold showing two example groups in an Ardia window">
 
@@ -24,9 +24,17 @@ Click **Organize now** to request a review directly, even while automatic groupi
 
 Tabfold sends a numbered list of up to 64 eligible tabs and up to 40 existing group names to GPT-6 Luna at low reasoning effort through the signed-in Codex CLI. This uses your ChatGPT allowance. A request can return no matches.
 
-A new group needs at least two tabs. A single tab can join a matching group. Tabfold keeps windows and profiles separate and leaves existing group members, private windows, Little Ardia, pins, split panes and sleeping tabs alone. The app only asks Ardia to create unpinned groups or move tabs. It checks the sidebar again before and after moving them.
+A new group needs at least two tabs. A single tab can join a matching group. Tabfold keeps windows and profiles separate and leaves existing group members, private windows, Little Ardia, pins, split panes and sleeping tabs alone. It checks the sidebar before and after moving tabs.
 
-**Undo** puts the tabs it can still identify back in their earlier order. Tabs you moved elsewhere stay put. Tabfold remembers one undo for up to seven days. Automatic reviews skip tabs you ungrouped until you change sites or reopen them.
+Luna picks an icon topic in the same request. Tabfold maps it to one of 36 macOS symbols. New groups get a symbol when Tabfold creates them. When a tab joins an existing group, Tabfold adds a symbol only if the group still has Ardia’s default folder. It keeps custom icons and the “no icon” choice.
+
+**Undo** puts the tabs it can still identify back in their earlier order. It also restores the default folder on an existing group if the icon Tabfold added is still there. Tabs you moved elsewhere and icons you changed stay put. Tabfold remembers one undo for up to seven days. Automatic reviews skip tabs you ungrouped until you change sites or reopen them.
+
+## Menu bar and Thaw
+
+After Ardia confirms a grouping, the menu bar folder shows a checkmark for 20 seconds. This works for automatic and manual runs. Refreshing the window, finding no matches and undoing a group don’t trigger the checkmark.
+
+If you use Thaw, enable **Triggers** under **Modules**. In **Layout**, right-click Tabfold in **Hidden** and check **Show When Its Icon Changes**. Use **Settings → Menu bar → Test icon** in Tabfold to try it without moving tabs or calling Luna. Thaw controls when the item appears and how long it stays visible.
 
 ## Privacy
 

@@ -9,9 +9,18 @@
         "additionalProperties": false,
         "properties": {
           "name": {"type": "string"},
+          "icon": {
+            "type": "string",
+            "enum": [
+              "video", "music", "audio", "games", "social", "messages", "news", "reading", "research", "education",
+              "ai", "code", "tools", "power", "hardware", "network", "cloud", "security", "data", "science",
+              "design", "photos", "writing", "files", "work", "calendar", "shopping", "finance", "travel",
+              "maps", "food", "health", "sport", "home", "nature", "collection"
+            ]
+          },
           "tabs": {"type": "array", "items": {"type": "integer"}}
         },
-        "required": ["name", "tabs"]
+        "required": ["name", "icon", "tabs"]
       }
     }
   },

@@ -69,11 +69,15 @@ struct GroupingTests {
 
     @Test func onlyPermittedOperations() throws {
         let r = review()
-        let plan = try r.plan(Answer(groups: [Suggestion(name: "reading", tabs: [4]), Suggestion(name: "Tools", tabs: [2,1])]))
-        #expect(plan.operations == [.create(name: "Tools", tabs: ["t1","t2"], before: "t3"), .move(tabs: ["t4"], group: "g")])
+        let plan = try r.plan(Answer(groups: [Suggestion(name: "reading", tabs: [4], icon: .reading),
+                                             Suggestion(name: "Tools", tabs: [2,1], icon: .tools)]))
+        #expect(plan.operations == [.create(name: "Tools", tabs: ["t1","t2"], before: "t3", icon: .tools),
+                                    .move(tabs: ["t4"], group: "g"), .setIcon(group: "g", icon: .reading)])
         let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(plan.operations)) as! [[String: Any]]
         #expect(json[0]["pinned"] as? Bool == false)
+        #expect(json[0]["icon"] as? String == "symbol:wrench.and.screwdriver.fill")
         #expect(json[1]["group"] as? String == "g")
+        #expect(json[2] as? [String:String] == ["op":"group.update","group":"g","icon":"symbol:book.fill"])
         #expect(json.allSatisfy { $0["url"] == nil && $0["urls"] == nil })
         #expect(plan.stillValid(in: r.space))
         var live = r.space
@@ -85,6 +89,43 @@ struct GroupingTests {
         live = r.space
         live.profile = "different"
         #expect(!plan.stillValid(in: live))
+        live = r.space
+        live.groups[0].icon = .custom("symbol:heart")
+        #expect(!plan.stillValid(in: live))
+    }
+
+    @Test func keepExistingIconsAndNeverShareThem() throws {
+        for value: SidebarIcon in [.unknown, .custom("symbol:star.fill"), .custom("none"),
+                                   .custom("symbol:square.stack.fill"), .custom("personal")] {
+            var r = review()
+            r.space.groups[0].icon = value
+            let plan = try r.plan(Answer(groups: [.init(name: "Reading", tabs: [2], icon: .reading)]))
+            #expect(plan.operations == [.move(tabs: ["t2"], group: "g")])
+            let data = String(decoding: try r.prompt(), as: UTF8.self)
+            #expect(!data.contains("symbol:") && !data.contains("personal"))
+        }
+    }
+
+    @Test func iconDefaultsAndExplicitReset() throws {
+        #expect(SidebarIcon(nil) == .unknown)
+        #expect(SidebarIcon(NSNull()) == .standard)
+        #expect(SidebarIcon("symbol:cpu").symbol == "cpu")
+        #expect(SidebarIcon("symbol:square.stack.fill").symbol == nil)
+        #expect(SidebarIcon(["unrecognized"]) == .unknown)
+        let reset = BrowserOperation.setIcon(group: "g", icon: nil)
+        let fields = try JSONSerialization.jsonObject(with: JSONEncoder().encode(reset)) as! [String: Any]
+        #expect(fields["icon"] is NSNull)
+        #expect(fields.count == 3)
+    }
+
+    @Test func v1UndoStillRestoresTabsWithoutIconWrites() throws {
+        let live = space(1, groups: [existing])
+        let legacy = """
+        {"when":0,"key":"\(live.key)","order":["t9","t1","g"],"targets":{"t9":"g"},"names":["Reading"]}
+        """
+        let undo = try JSONDecoder().decode(UndoRecord.self, from: Data(legacy.utf8))
+        #expect(undo.addedIcons == nil)
+        #expect(undo.operations(in: live) == [.restore(tab: "t9", before: "t1")])
     }
 
     @Test func rejectsUnknownNumbersOverlapAndUnrelatedSuggestions() throws {
@@ -117,6 +158,10 @@ struct GroupingTests {
             TabGroup(id: "g", name: "Reading", members: ["t9","t10","t2"]),
             TabGroup(id: "new", name: "Work", members: ["t1","t4"])])
         let record = try #require(plan.receipt(after: after, now: beginning))
+        #expect(!plan.iconsConfirmed(after: after, receipt: record))
+        var styled = after
+        for index in styled.groups.indices { styled.groups[index].icon = .custom(GroupIcon.collection.ardiaValue) }
+        #expect(plan.iconsConfirmed(after: styled, receipt: record))
         #expect(record.operations(in: after) == [.restore(tab: "t4", before: "g"), .restore(tab: "t2", before: "t3"),
                                                  .restore(tab: "t1", before: "t2")])
         var edited = after

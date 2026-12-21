@@ -95,7 +95,7 @@ struct MenuContent: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 Button { runtime.open(.overview) } label: {
-                    Label { Text("Tabfold").font(.headline) } icon: { Icon(.brand, 20) }
+                    Label { Text("Tabfold").font(.headline) } icon: { Icon(runtime.menuIcon, 20) }
                 }.buttonStyle(.plain).help("Open Tabfold")
                 Spacer()
                 HStack(spacing: 6) {
@@ -116,14 +116,14 @@ struct MenuContent: View {
                     Text("\(space.total) \(space.total == 1 ? "tab" : "tabs")").monospacedDigit()
                 }.font(.callout).foregroundStyle(.secondary).padding(.bottom, 5)
                 ForEach(Array(space.groups.prefix(3))) { group in
-                    tabRow(.folder, name: group.name.isEmpty ? "Untitled group" : group.name, count: group.members.count)
+                    tabRow(group.icon, name: group.name.isEmpty ? "Untitled group" : group.name, count: group.members.count)
                 }
                 if space.groups.count > 3 {
                     Button("Show all \(space.groups.count) groups") { runtime.open(.overview) }
                         .font(.callout).buttonStyle(.link).padding(.vertical, 5)
                 }
                 let loose = max(0, space.total - space.groups.reduce(0) { $0 + $1.members.count })
-                tabRow(.stack, name: "Ungrouped", count: loose)
+                tabRow(nil, name: "Ungrouped", count: loose)
             }
             if let note = runtime.organizer.note, note != runtime.summary && !runtime.current.working {
                 Text(note).font(.callout).foregroundStyle(.secondary)
@@ -147,9 +147,12 @@ struct MenuContent: View {
         .frame(width: 336).fixedSize(horizontal: false, vertical: true)
     }
 
-    private func tabRow(_ icon: Glyph, name: String, count: Int) -> some View {
+    private func tabRow(_ icon: SidebarIcon?, name: String, count: Int) -> some View {
         HStack(spacing: 9) {
-            Icon(icon, 16).foregroundStyle(.secondary)
+            Group {
+                if let icon { GroupMark(icon: icon) }
+                else { Icon(.stack) }
+            }.foregroundStyle(.secondary)
             Text(name).lineLimit(1).truncationMode(.tail)
             Spacer()
             Text("\(count)").monospacedDigit().foregroundStyle(.secondary)

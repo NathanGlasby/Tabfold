@@ -76,10 +76,10 @@ struct OverviewView: View {
             if let space = engine.space, runtime.connected {
                 Section {
                     ForEach(space.groups) { group in
-                        row(group.name.isEmpty ? "Untitled group" : group.name, grouped: true, count: group.members.count)
+                        row(group.name.isEmpty ? "Untitled group" : group.name, icon: group.icon, count: group.members.count)
                     }
                     let loose = max(0, space.total - space.groups.reduce(0) { $0 + $1.members.count })
-                    row("Ungrouped", grouped: false, count: loose)
+                    row("Ungrouped", icon: nil, count: loose)
                 } header: {
                     HStack {
                         Text("Current window")
@@ -95,12 +95,13 @@ struct OverviewView: View {
         }.formStyle(.grouped)
     }
 
-    private func row(_ title: String, grouped: Bool, count: Int) -> some View {
+    private func row(_ title: String, icon: SidebarIcon?, count: Int) -> some View {
         LabeledContent {
             Text("\(count) \(count == 1 ? "tab" : "tabs")").monospacedDigit().foregroundStyle(.secondary)
         } label: {
             Label { Text(title).lineLimit(1) } icon: {
-                Icon(grouped ? .folder : .stack).foregroundStyle(grouped ? Color.accentColor : .secondary)
+                if let icon { GroupMark(icon: icon).foregroundStyle(Color.accentColor) }
+                else { Icon(.stack).foregroundStyle(.secondary) }
             }
         }
     }
@@ -181,6 +182,18 @@ struct SettingsView: View {
                 Text("Check sooner")
             } footer: {
                 Text("Automatic runs are at least ten minutes apart. Tabfold waits 25 seconds after the last change and skips idle time and video playback.")
+            }
+            Section("Menu bar") {
+                LabeledContent {
+                    Button("Test icon") { runtime.showCheckmark() }
+                        .secondaryAction()
+                        .disabled(runtime.completion != nil)
+                        .help("Preview the checkmark without moving tabs or using Luna.")
+                } label: {
+                    Label { Text("A checkmark appears for 20 seconds after grouping.") } icon: {
+                        Icon(runtime.menuIcon)
+                    }
+                }
             }
             Section("Model") {
                 LabeledContent("ChatGPT", value: "GPT-6 Luna")

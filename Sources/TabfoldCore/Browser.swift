@@ -69,12 +69,15 @@ public struct TabGroup: Equatable, Sendable, Identifiable {
     public var members: [String]
     public var available: Bool
     public var collapsed: Bool
-    public init(id: String, name: String, members: [String], available: Bool = true, collapsed: Bool = false) {
+    public var icon: SidebarIcon
+    public init(id: String, name: String, members: [String], available: Bool = true,
+                collapsed: Bool = false, icon: SidebarIcon = .standard) {
         self.id = id
         self.name = name
         self.members = members
         self.available = available
         self.collapsed = collapsed
+        self.icon = icon
     }
 }
 
@@ -158,7 +161,7 @@ public struct Workspace: Sendable {
                             !members.isEmpty && members.allSatisfy { $0["type"] as? String == "tab" && absent($0["split"]) } &&
                             Privacy.trim(name, limit: 36) == name && !name.isEmpty
                         groups.append(TabGroup(id: id, name: name, members: leafIDs(members), available: safe,
-                                               collapsed: row["collapsed"] as? Bool == true))
+                                               collapsed: row["collapsed"] as? Bool == true, icon: SidebarIcon(row["icon"])))
                     case "tab":
                         guard row["pinned"] as? Bool == false, absent(row["pin"]), absent(row["split"]),
                               absent(row["group"]), absent(row["folder"]), row["asleep"] as? Bool == false,

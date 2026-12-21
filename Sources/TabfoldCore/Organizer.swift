@@ -33,6 +33,9 @@ public final class Organizer {
     public private(set) var lastRead: Date?
     public private(set) var note: String?
     public private(set) var storageError: String?
+    /// A live event only. Opening the menu or reloading history must never
+    /// re-announce a previous grouping to a menu bar manager.
+    @ObservationIgnored public var didGroup: (@MainActor (String) -> Void)?
 
     public var pending: Int {
         guard let key = space?.key else { return 0 }
@@ -251,9 +254,14 @@ public final class Organizer {
                 let complete = accepted && count == plan.ids.count && target.active == after.active
                 memory.watches[target.key]?.reviewed(complete ? review.ids : Set(record.targets.keys), at: clock())
                 _ = observe(result, selecting: newSpace, now: clock(), engaged: false)
-                let message = complete ? "Grouped \(count) \(count == 1 ? "tab" : "tabs")" :
-                    "Verified \(count) of \(plan.ids.count) moves. Check Ardia."
+                let grouped = "Grouped \(count) \(count == 1 ? "tab" : "tabs")"
+                let message: String
+                if !complete { message = "Verified \(count) of \(plan.ids.count) moves. Check Ardia." }
+                else if !plan.iconsConfirmed(after: newSpace, receipt: record) {
+                    message = grouped + ". Ardia didn’t confirm every group icon."
+                } else { message = grouped }
                 finish(message, trigger: trigger, moved: count, groups: record.names, presence: presence())
+                if complete { didGroup?(message) }
             } else {
                 report("Ardia didn't confirm any moves. Check your sidebar.", trigger: trigger)
             }

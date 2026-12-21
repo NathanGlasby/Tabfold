@@ -20,8 +20,8 @@ private actor FakeBrowser: BrowserClient {
         for (offset, op) in operations.enumerated() {
             if let refuseAfter, offset >= refuseAfter { return false }
             switch op {
-            case .create(let name, let tabs, let before):
-                let group = TabGroup(id: "g-\(name)", name: name, members: tabs)
+            case .create(let name, let tabs, let before, let icon):
+                let group = TabGroup(id: "g-\(name)", name: name, members: tabs, icon: .custom(icon.ardiaValue))
                 live.groups.append(group)
                 live.order.removeAll { tabs.contains($0) }
                 live.tabs.removeAll { tabs.contains($0.id) }
@@ -31,6 +31,9 @@ private actor FakeBrowser: BrowserClient {
                 live.groups[i].members.append(contentsOf: tabs)
                 live.order.removeAll { tabs.contains($0) }
                 live.tabs.removeAll { tabs.contains($0.id) }
+            case .setIcon(let group, let icon):
+                guard let i = live.groups.firstIndex(where: { $0.id == group }) else { return false }
+                live.groups[i].icon = icon.map { .custom($0.ardiaValue) } ?? .standard
             case .restore(let id, let before):
                 for i in live.groups.indices {
                     live.groups[i].members.removeAll { $0 == id }
@@ -179,8 +182,10 @@ struct OrganizerTests {
     @Test func groupThenUndoAndRemember() async {
         let b = FakeBrowser(space(2))
         let c = Clock()
-        let m = CounterModel([.init(name: "Docs", tabs: [1,3])])
+        let m = CounterModel([.init(name: "Docs", tabs: [1,3], icon: .reading)])
         let app = Organizer(browser: b, classifier: m, store: nil, now: { c.now })
+        var announcements: [String] = []
+        app.didGroup = { announcements.append($0) }
         await app.check(.refresh) { background }
         await b.replace(space(3))
         c.seconds = 15
@@ -190,17 +195,63 @@ struct OrganizerTests {
         #expect(app.canUndo)
         #expect(app.memory.history.first?.moved == 2)
         #expect(app.memory.history.first?.trigger == .hourly)
+        #expect(await b.live.groups.first?.icon == .custom("symbol:book.fill"))
+        #expect(announcements == ["Grouped 2 tabs"])
         #expect(await b.live.active == "t1")
+        await app.check(.refresh) { present }
         await app.undo { present }
         #expect(!app.canUndo)
         #expect(await b.live.order == ["t1","t2","t3"])
         #expect(app.memory.watches[space(3).key]?.protected == ["t1","t3"])
         #expect(app.pending == 0)
         let restarted = Organizer(browser: b, classifier: m, store: nil, initial: app.memory, now: { c.now })
+        restarted.didGroup = { announcements.append($0) }
         c.seconds += 3900
         await restarted.check(.automatic) { present }
         #expect(await m.reviews.count == 1)
         #expect(await b.writes.count == 2)
+        #expect(announcements == ["Grouped 2 tabs"])
+    }
+
+    @Test func reusedGroupGetsAnIconInOneRequestAndUndoRespectsEdits() async throws {
+        for changeIcon in [false, true] {
+            let b = FakeBrowser(space(2, groups: [.init(id: "v", name: "Videos", members: ["t8"])]))
+            let m = CounterModel([.init(name: "Videos", tabs: [1], icon: .video)])
+            let app = Organizer(browser: b, classifier: m, store: nil)
+            var announcements: [String] = []
+            app.didGroup = { announcements.append($0) }
+            await app.check(.manual) { background }
+            #expect(announcements == ["Grouped 1 tab"])
+            #expect(await m.reviews.count == 1)
+            #expect(await b.writes.count == 1)
+            var live = await b.live
+            #expect(live.groups[0].icon == .custom("symbol:play.rectangle.fill"))
+            #expect(app.memory.undo?.addedIcons == ["v": "symbol:play.rectangle.fill"])
+            if changeIcon {
+                live.groups[0].icon = .custom("symbol:star")
+                await b.replace(live)
+            }
+            let saved = try JSONDecoder().decode(Memory.self, from: JSONEncoder().encode(app.memory))
+            let restarted = Organizer(browser: b, classifier: m, store: nil, initial: saved)
+            restarted.didGroup = { announcements.append($0) }
+            await restarted.check(.refresh) { present }
+            await restarted.undo { present }
+            let final = await b.live
+            #expect(final.groups[0].members == ["t8"])
+            #expect(final.groups[0].icon == (changeIcon ? .custom("symbol:star") : .standard))
+            #expect(announcements.count == 1)
+        }
+    }
+
+    @Test func noAlertForEmptyOrFailedRuns() async {
+        for suggestions in [[], [Suggestion(name: "News", tabs: [1,2], icon: .news)]] {
+            let b = FakeBrowser(space(2))
+            await b.stopAfter(0)
+            let app = Organizer(browser: b, classifier: CounterModel(suggestions), store: nil)
+            app.didGroup = { _ in Issue.record("Unconfirmed grouping triggered an alert") }
+            await app.check(.manual) { present }
+            #expect(app.memory.history.first?.moved == 0)
+        }
     }
 
     @Test func partialMovesOfferPartialUndo() async {
@@ -208,6 +259,7 @@ struct OrganizerTests {
         await b.stopAfter(1)
         let m = CounterModel([.init(name: "News", tabs: [1,3]), .init(name: "Music", tabs: [2,5])])
         let app = Organizer(browser: b, classifier: m, store: nil)
+        app.didGroup = { _ in Issue.record("Partial batch triggered a success alert") }
         await app.check(.manual) { background }
         #expect(app.memory.undo?.targets.count == 2)
         #expect(app.memory.history.first?.message.contains("2 of 4") == true)
