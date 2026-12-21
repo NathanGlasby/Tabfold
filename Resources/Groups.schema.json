@@ -1,0 +1,19 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {"type": "string"},
+          "tabs": {"type": "array", "items": {"type": "integer"}}
+        },
+        "required": ["name", "tabs"]
+      }
+    }
+  },
+  "required": ["groups"]
+}

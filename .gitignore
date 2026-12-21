@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+dist/
+*.xcuserstate
+*.xcuserdatad/
+Previews/*
+!Previews/Overview.png
+!Previews/Settings.png
+!Previews/AppIcon.png
+memory.json
+*.log
