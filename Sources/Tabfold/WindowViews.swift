@@ -169,6 +169,25 @@ struct SettingsView: View {
                 }
                 if let error = runtime.loginError { Text(error).font(.callout).foregroundStyle(.orange) }
             }
+            Section("Menu bar") {
+                LabeledContent {
+                    Button("Test icon") { runtime.showCheckmark(interactive: true) }
+                        .secondaryAction()
+                        .disabled(runtime.completion != nil)
+                        .help("Preview the checkmark without moving tabs or using Luna.")
+                } label: {
+                    Label { Text("A checkmark appears for 20 seconds after grouping.") } icon: {
+                        Icon(runtime.menuIcon)
+                    }
+                }
+                if runtime.showThawSetting {
+                    Toggle(isOn: Binding(get: { runtime.useThaw }, set: { runtime.setThaw($0) })) {
+                        Text("Reveal Tabfold in Thaw")
+                        Text("Thaw asks for settings access. Tabfold only asks it to show this icon.")
+                    }
+                    if let note = runtime.thawNote { Text(note).font(.callout).foregroundStyle(.secondary) }
+                }
+            }
             Section {
                 Toggle(isOn: runtime.binding(\.bursts)) {
                     Text("After a burst of tabs")
@@ -182,18 +201,6 @@ struct SettingsView: View {
                 Text("Check sooner")
             } footer: {
                 Text("Automatic runs are at least ten minutes apart. Tabfold waits 25 seconds after the last change and skips idle time and video playback.")
-            }
-            Section("Menu bar") {
-                LabeledContent {
-                    Button("Test icon") { runtime.showCheckmark() }
-                        .secondaryAction()
-                        .disabled(runtime.completion != nil)
-                        .help("Preview the checkmark without moving tabs or using Luna.")
-                } label: {
-                    Label { Text("A checkmark appears for 20 seconds after grouping.") } icon: {
-                        Icon(runtime.menuIcon)
-                    }
-                }
             }
             Section("Model") {
                 LabeledContent("ChatGPT", value: "GPT-6 Luna")

@@ -13,6 +13,8 @@ public struct Settings: Codable, Sendable, Equatable {
     public var focus = true
     public var shareTitles = true
     public var excluded: [String] = []
+    /// Absent in earlier memory files and off until explicitly requested.
+    public var revealInThaw: Bool?
     public init() {}
 }
 

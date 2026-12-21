@@ -87,7 +87,9 @@ final class Runtime {
     @ObservationIgnored let probe = ActivityProbe()
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private var task: Task<Void, Never>?
-    @ObservationIgnored private var resetIcon: Task<Void, Never>?
+    @ObservationIgnored private(set) var resetIcon: Task<Void, Never>?
+    @ObservationIgnored private(set) var revealTask: Task<Void, Never>?
+    @ObservationIgnored private let thaw: Thaw
     @ObservationIgnored private var automaticTask = false
     @ObservationIgnored private var previousScan = Date.distantPast
     @ObservationIgnored var showWindow: (Pane) -> Void = { _ in }
@@ -98,6 +100,9 @@ final class Runtime {
     var loginError: String?
     var connected = false
     var missingTool: String?
+    private(set) var thawNote: String?
+    var useThaw: Bool { organizer.memory.settings.revealInThaw == true }
+    var showThawSetting: Bool { demonstration || useThaw || thaw.installed() }
     private(set) var completion: String?
     var menuIcon: Glyph {
         if completion != nil { return .complete }
@@ -105,9 +110,10 @@ final class Runtime {
     }
     let demonstration: Bool
 
-    init(organizer: Organizer = Organizer(), demonstration: Bool = false) {
+    init(organizer: Organizer = Organizer(), demonstration: Bool = false, thaw: Thaw = Thaw()) {
         self.organizer = organizer
         self.demonstration = demonstration
+        self.thaw = thaw
         organizer.didGroup = { [weak self] message in self?.showCheckmark(message) }
         if !demonstration {
             let installed = Executables.installed()
@@ -119,20 +125,41 @@ final class Runtime {
 
     /// Change the actual status item image once, then restore the current
     /// idle or paused image. A second completion extends the same interval.
-    func showCheckmark(_ message: String = "Icon preview", for duration: Duration = .seconds(20)) {
+    func showCheckmark(_ message: String = "Icon preview", for duration: Duration = .seconds(20),
+                       interactive: Bool = false) {
         resetIcon?.cancel()
+        let deadline = ContinuousClock.now.advanced(by: duration)
         completion = message
         onChange()
+        if useThaw && !demonstration {
+            revealTask?.cancel()
+            thawNote = nil
+            revealTask = Task { [weak self, thaw] in
+                guard !Task.isCancelled else { return }
+                let note = await thaw.reveal(interactive)
+                guard !Task.isCancelled else { return }
+                self?.thawNote = note
+            }
+        }
         resetIcon = Task { [weak self] in
-            do { try await Task.sleep(for: duration) } catch { return }
+            do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
             guard !Task.isCancelled, let self else { return }
             self.completion = nil
             self.onChange()
         }
     }
 
+    func setThaw(_ enabled: Bool) {
+        guard enabled != useThaw else { return }
+        edit { $0.revealInThaw = enabled }
+        revealTask?.cancel()
+        thawNote = nil
+        if enabled && useThaw { showCheckmark(interactive: true) }
+    }
+
     private func clearCheckmark() {
         resetIcon?.cancel()
+        revealTask?.cancel()
         resetIcon = nil
         completion = nil
     }

@@ -34,7 +34,11 @@ Luna picks an icon topic in the same request. Tabfold maps it to one of 36 macOS
 
 After Ardia confirms a grouping, the menu bar folder shows a checkmark for 20 seconds. This works for automatic and manual runs. Refreshing the window, finding no matches and undoing a group don’t trigger the checkmark.
 
-If you use Thaw, enable **Triggers** under **Modules**. In **Layout**, right-click Tabfold in **Hidden** and check **Show When Its Icon Changes**. Use **Settings → Menu bar → Test icon** in Tabfold to try it without moving tabs or calling Luna. Thaw controls when the item appears and how long it stays visible.
+In Thaw, **Modules → Triggers** and **Layout → Show When Its Icon Changes** let Thaw watch the icon. On macOS 27, Thaw can miss changes while the icon is hidden.
+
+For a direct reveal, keep Thaw running, enable its Settings URI feature and switch on **Reveal Tabfold in Thaw** in Tabfold’s settings. This is optional and off by default. Thaw asks for broad permission to control its settings. Tabfold sends only the [temporary reveal command](https://github.com/thaw-app/Thaw/blob/04feb3a/docs/URI_SCHEMES.md#L459) with its own bundle ID. It checks whether commands are enabled and whether Tabfold is on Thaw’s approval list. It never sends tab details to Thaw or writes Thaw’s settings.
+
+**Test icon** tries the checkmark and any enabled reveal without moving tabs or calling Luna. Thaw decides when to hide the item again. To revoke permission, remove Tabfold from Thaw’s approved apps.
 
 ## Privacy
 

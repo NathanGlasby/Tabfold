@@ -43,7 +43,7 @@ struct MenuBarTests {
         app.onChange = { [weak app] in if let app { changes.append(app.menuIcon) } }
         app.showCheckmark(for: .milliseconds(10))
         #expect(app.menuIcon == .complete)
-        try await Task.sleep(for: .milliseconds(100))
+        await app.resetIcon?.value
         #expect(changes == [.complete, .brand])
         #expect(app.completion == nil)
         #expect(app.organizer.memory.attempts == attempts)
@@ -53,16 +53,61 @@ struct MenuBarTests {
     @Test func repeatCompletionAndPauseRestoreTheRightIcon() async throws {
         let app = await Samples.example()
         app.showCheckmark(for: .milliseconds(5))
+        let firstReset = app.resetIcon
         app.organizer.didGroup?("Grouped 2 tabs")
-        try await Task.sleep(for: .milliseconds(60))
+        await firstReset?.value
         #expect(app.menuIcon == .complete)
         #expect(app.completion == "Grouped 2 tabs")
         app.toggle()
         #expect(app.menuIcon == .paused)
         app.showCheckmark(for: .milliseconds(10))
         #expect(app.menuIcon == .complete)
-        try await Task.sleep(for: .milliseconds(100))
+        await app.resetIcon?.value
         #expect(app.menuIcon == .paused)
         app.stop()
+    }
+
+    @Test func thawReceivesOnlyOwnIdentifierAndOnlyAfterOptIn() async throws {
+        #expect(Thaw.request.absoluteString == "thaw://reveal-item?bundle=app.tabfold.macos")
+        var requests: [Bool] = []
+        let link = Thaw(installed: { true }, reveal: { interactive in
+            requests.append(interactive)
+            return nil
+        })
+        let sample = await Samples.example()
+        let app = Runtime(organizer: sample.organizer, thaw: link)
+        #expect(!app.useThaw)
+        app.organizer.didGroup?("Grouped 3 tabs")
+        #expect(app.revealTask == nil)
+        #expect(requests.isEmpty)
+        app.setThaw(true)
+        await app.revealTask?.value
+        #expect(requests == [true])
+        app.organizer.didGroup?("Grouped 2 tabs")
+        await app.revealTask?.value
+        #expect(requests == [true, false])
+        app.setThaw(false)
+        app.showCheckmark(interactive: true)
+        await app.revealTask?.value
+        #expect(requests == [true, false])
+        app.stop()
+    }
+
+    @Test func thawUnavailableAndSampleUIKeepGroupingLocal() async throws {
+        let link = Thaw(installed: { false }, reveal: { _ in "Open Thaw to try the reveal." })
+        let sample = await Samples.example()
+        let app = Runtime(organizer: sample.organizer, thaw: link)
+        #expect(!app.showThawSetting)
+        app.setThaw(true)
+        await app.revealTask?.value
+        #expect(app.thawNote != nil)
+        #expect(app.menuIcon == .complete)
+        #expect(app.showThawSetting)
+        app.stop()
+        let demo = Runtime(organizer: sample.organizer, demonstration: true, thaw: link)
+        demo.showCheckmark(interactive: true)
+        #expect(demo.revealTask == nil)
+        #expect(demo.thawNote == nil)
+        demo.stop()
     }
 }
