@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="248" viewBox="0 0 1200 248" role="img" aria-labelledby="title">
+  <title id="title">Tabfold</title>
+  <defs>
+    <linearGradient id="tile" x2="0" y2="1">
+      <stop stop-color="#5cb868"/>
+      <stop offset="1" stop-color="#2e8748"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".4" y2="1">
+      <stop stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop offset=".55" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edge">
+      <rect width="314" height="248" fill="url(#fade)"/>
+    </mask>
+    <clipPath id="frame">
+      <rect width="1200" height="248" rx="24"/>
+    </clipPath>
+    <g id="tabs" mask="url(#edge)" stroke-width="1.6">
+      <path d="M-4 42H117C145 42 145 94 173 94H320V260H-4Z" fill="#111e1c" stroke="#285539"/>
+      <path d="M-4 94H162C190 94 190 146 218 146H320V260H-4Z" fill="#131a21" stroke="#30363d"/>
+      <path d="M-4 146H207C235 146 235 198 263 198H320V260H-4Z" fill="#161b22" stroke="#39414b"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="248" fill="#0d1117"/>
+    <use xlink:href="#tabs"/>
+    <use xlink:href="#tabs" transform="translate(1200 0) scale(-1 1)"/>
+  </g>
+  <!-- The six paths are the original layers from Resources/AppIcon.icon. -->
+  <g transform="translate(330 48)">
+    <rect width="152" height="152" rx="37" fill="url(#tile)"/>
+    <rect x="1.5" y="1.5" width="149" height="149" rx="35.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+    <g transform="scale(.1484375)">
+      <path fill="#FFF9EF" d="M132 496.37C132 492.25 133.41 488.25 136.01 485.05L338.6 234.68C342.01 230.45 347.16 228 352.59 228L449.67 228C499.26 228 541.36 264.34 548.6 313.4L560.91 396.84C567.28 440.02 604.33 472 647.97 472L768 472C825.44 472 872 518.56 872 576L872 642C872 719.32 809.32 782 732 782L272 782C194.68 782 132 719.32 132 642Z"/>
+      <path fill="#23272F" d="M548.6 313.4L560.91 396.84C562.594 408.256 566.422 418.889 572 428.32L572 472C563.166 622.62 499.704 725.636 352.788 782L272 782C194.68 782 132 719.32 132 642L132 496.37C132 492.25 133.41 488.25 136.01 485.05L338.6 234.68C342.01 230.45 347.16 228 352.59 228L449.67 228C499.26 228 541.36 264.34 548.6 313.4Z"/>
+      <path fill="#23272F" d="M620.061 607.768C651.848 646.618 697.359 667.527 751.161 670.267C790.079 672.249 831.92 664.506 871.674 648.455C871.389 658.618 869.853 668.455 867.196 677.836C828.346 691.7 787.993 698.176 749.839 696.233C689.029 693.136 636.611 669.054 599.939 624.232C595.392 618.675 596.211 610.485 601.768 605.939C607.325 601.392 615.515 602.211 620.061 607.768Z"/>
+      <path fill="#FFF9EF" d="M448 430A38 38 0 1 1 524 430A38 38 0 1 1 448 430Z"/>
+      <path fill="#23272F" d="M779 486.56C779 459.19 801.19 437 828.56 437L870.72 437C900.7 437 925 461.3 925 491.28L925 500.72C925 530.7 900.7 555 870.72 555L837.88 555C805.36 555 779 528.64 779 496.12Z"/>
+      <path fill="#DE8F4C" d="M173.5 486.92C157.78 488.09 148.26 469.91 158.18 457.65L323.49 253.34C332.4 242.33 349.95 245.45 354.52 258.85L396.69 382.49C411.48 425.86 381.31 471.5 335.62 474.89Z"/>
+    </g>
+  </g>
+  <text x="519" y="165" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="113" font-weight="650" letter-spacing="-2" textLength="355" lengthAdjust="spacingAndGlyphs">Tabfold</text>
+</svg>

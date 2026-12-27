@@ -6,6 +6,7 @@ dist/
 *.xcuserstate
 *.xcuserdatad/
 Previews/*
+!Previews/Banner.svg
 !Previews/Overview.png
 !Previews/Settings.png
 !Previews/AppIcon.png

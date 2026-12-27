@@ -1,94 +1,158 @@
-<img src="Previews/AppIcon.png" width="96" alt="The Tabfold icon, a black, white and tan sheepdog on a green tile">
+<p align="center">
+  <img src="Previews/Banner.svg" alt="Tabfold" width="100%">
+</p>
 
-# Tabfold
+<p align="center">
+  Tabfold groups related tabs in Ardia while you browse on your Mac.
+</p>
 
-Tabfold groups related tabs in Ardia while you browse on a Mac. It lives in the menu bar as a small sheepdog. Click the dog to see what's waiting, what moved last and which tabs are in each group. You can sort the window right away, undo a grouping or jump to a tab from there.
+<p align="center">
+  <strong><a href="https://github.com/NathanGlasby/Tabfold/releases/latest">Download for Mac</a></strong>
+  · <a href="#get-started">Setup</a>
+  · <a href="#privacy">Privacy</a>
+  · <a href="#build-from-source">Build</a>
+</p>
 
-Tabfold is an independent project. It has no affiliation with Ardia, OpenAI or Thaw.
+<p align="center">
+  <img src="Previews/Overview.png" width="680" alt="Tabfold added a hotel page to Lisbon trip and grouped three guitar tabs under Guitar practice. Two more tabs are waiting.">
+</p>
 
-<img src="Previews/Menu.png" width="362" alt="The Tabfold menu with four tabs grouped into a new Guitar practice group and an existing Lisbon trip group, an Undo button, and two tabs waiting for the next check">
+## Get started
 
-## When it runs
+You'll need an Apple silicon Mac running macOS 26 or later. The app is signed locally and hasn't been notarized by Apple.
 
-The first time Tabfold sees your windows, it saves a starting point. Those tabs stay where they are until something changes or you click **Organize Now**. In a window you open later, every tab counts as new.
+1. Enable the command line tool and browser control in Ardia.
+2. [Download the latest release](https://github.com/NathanGlasby/Tabfold/releases/latest), unzip the macOS archive and drag `Tabfold.app` into Applications. If you're updating, quit Tabfold first.
+3. Sign in to ChatGPT through the [Codex CLI](https://developers.openai.com/codex/cli/). To use Tabfold without Codex, enable Apple Intelligence in System Settings and in Tabfold under **Settings → AI models**.
 
-While you use Ardia, Tabfold looks at the sidebar about every 20 seconds. This happens on your Mac and doesn't involve AI. New tabs count as changes, and so does going to a different site in the tab you're using. A new title, a reload or a switch between tabs doesn't count.
+Open Tabfold and click the sheepdog in the menu bar. The first time Tabfold sees your windows, it leaves your tabs in place. Click **Organize Now** to sort them right away, even while automatic grouping is paused. To start Tabfold when you sign in, turn on **Open at login** in Settings.
 
-If something is waiting, Tabfold asks a model an hour after the previous review. Three things bring it forward, and each has a switch in Settings:
+## Working with groups
 
-- A new tab resembles another loose tab or a group. Tabfold compares sites and words in titles on your Mac to find out.
-- You opened four tabs within three minutes.
-- You opened a tab after ten minutes of work in another one.
+A single tab can join an existing group. It takes at least two related tabs to start a new one. For example, a hotel page can join *Lisbon trip* while a few guitar lessons form their own group.
 
-<img src="Previews/Settings.png" width="740" alt="Tabfold's settings with a switch for automatic grouping, menus for the model and its fallback, a checkbox for Apple Intelligence, and switches for looking sooner">
+- **Jump to a tab.** Click the sheepdog, expand a group and pick a tab. Right-click the dog for quick actions.
+- **Set your preferences.** Under **Settings → Your wishes**, tell the model how you like to group tabs in up to 300 characters. Try "Keep work and personal tabs apart." You can also turn on **Color new groups by topic**.
+- **Undo a grouping.** Use **Undo** in the menu or Overview for the latest grouping within 12 hours. You can also press ⌘Z while it's visible. Under **Activity**, you can undo the last ten groupings in any order for up to seven days.
 
-Tabfold waits until 25 seconds after the last change, and automatic requests are at least ten minutes apart. A request needs a regular Ardia window in front and a click, scroll or keypress in the last 45 seconds. Mouse movement alone isn't enough. Tabfold also holds back while the Mac sleeps or is locked, while the page in front is loading or playing sound, and while a page fills the screen. The menu says what it's waiting for and when the next check is due.
+<details>
+<summary>Which tabs can move?</summary>
 
-If you leave while the model is thinking, the finished plan waits up to 30 minutes for you to come back. Pausing drops a plan that Tabfold asked for on its own. One you asked for yourself still goes ahead. If you change your wishes or skip a site in the meantime, the plan is out of date and Tabfold drops it.
+Tabfold keeps windows and profiles separate. It skips private windows, Little Ardia, pinned tabs, split views, containers, sites you've excluded and local pages such as localhost. Tabs already in a group stay there. Sleeping tabs can move without waking up.
 
-If no model could help, automatic requests pause for five minutes to an hour. When Codex gives a reset time for a ChatGPT limit, Tabfold waits until then or tries again in six hours, whichever comes first. The menu shows when requests can start again. If Codex was signed out, Tabfold notices within about a minute that you're signed in again and goes back to the usual timing.
+If a collapsed group would hide the tab you're reading, Tabfold waits until you switch tabs or expand the group. It checks the sidebar again before moving anything, leaves out pages you closed or changed and confirms the moves with Ardia.
 
-**Organize Now** asks for a review directly, even while automatic grouping is paused. Right-click the dog for quick actions.
+Each new group gets one of 36 macOS symbols. When a tab joins an existing group, Tabfold only adds a symbol if the group still uses Ardia's default folder. It respects custom icons and the "no icon" setting.
 
-## How it groups tabs
+</details>
 
-Tabfold sends a numbered list of up to 64 loose tabs to the model you picked through the signed-in Codex CLI. It adds up to 40 existing groups, each with its name and up to four of its sites. This uses your ChatGPT allowance. The model may find no matches. In a window with more loose tabs, they take turns, and **Organize Now** tells you how many are left.
+<details>
+<summary>What happens if I've moved tabs since the last grouping?</summary>
 
-A new group needs at least two tabs. A single tab can join a group that fits. You can also say what you prefer under **Your wishes** in Settings, for example "keep work and personal tabs apart" or "start group names with an emoji". There's room for 300 characters.
+Undo puts tabs back near their old neighbours. It respects tabs you moved elsewhere, icons you changed and groups you've since pinned or shared. If Tabfold added a symbol to an existing group, Undo restores its default folder.
 
-Tabfold keeps windows and profiles separate. It never moves pinned tabs, split views, tabs in containers, sites you skip or tabs that already have a group. Pages without a public address, such as localhost, stay where they are too. It ignores private windows and Little Ardia. Sleeping tabs can move, and they stay asleep.
+If some tabs are in a window or profile Tabfold can't reach, it restores the others and tells you what's left. You can reopen a closed window to undo its groupings. Automatic reviews skip tabs you took out of a group until you visit another site in them or reopen them.
 
-The tab you're on doesn't go into a collapsed group, because it would vanish from the sidebar while you're reading it. It follows when you go to another tab or expand the group.
+</details>
 
-An answer takes a few seconds, so Tabfold looks at the sidebar again before anything moves. It leaves out a tab that has closed or gone to another page and moves the rest. Then it checks what Ardia did, and it only reports moves it can see.
+## When Tabfold runs
 
-The model picks an icon topic in the same request. Tabfold maps it to one of 36 macOS symbols. New groups get that symbol, and a color too if you turn on **Color new groups by topic**. When a tab joins an existing group, Tabfold adds a symbol only if the group still has Ardia's default folder. It keeps custom icons and the "no icon" choice.
+Tabfold checks the sidebar on your Mac about every 20 seconds while you use Ardia. These checks don't use AI. Once an hour, Tabfold asks a model to review any changes.
 
-## Models
+Opening a tab or visiting a different site in the active tab counts as a change. In a window you open later, every tab counts as new. Reloading a page, switching tabs or getting a new page title doesn't trigger a review.
 
-GPT-6 Luna sorts your tabs unless you pick another model under **AI models** in Settings. The list comes from Codex and has the models your ChatGPT account can use. Every model runs at low reasoning effort, the lowest setting they have.
+Under **Settings → Look sooner**, you can turn each of these triggers on or off.
 
-If your first model fails or takes longer than 45 seconds, Tabfold can send the same tabs to your fallback. Most ChatGPT models share one allowance, so a usage limit can affect both. Tabfold skips the second ChatGPT model if Codex itself is unavailable or signed out. During automatic grouping, each fallback runs only while you're still using the same Ardia window and the page you're on is ready.
+| Trigger | What brings the review forward |
+| --- | --- |
+| Related tabs | A new tab resembles a loose tab or group. Tabfold compares sites and words in titles on your Mac. |
+| Several new tabs | You open four tabs within three minutes. |
+| Focused work | You open a tab after ten minutes of work in another tab. |
 
-Tick **Use Apple Intelligence if both fail** to let the model in macOS try last. It runs on your Mac and costs nothing, so it also works after you reach a ChatGPT limit. You need to have Apple Intelligence turned on in System Settings. It takes up to 40 tabs at a time and finds fewer groups than the models from ChatGPT. With this ticked, Tabfold works without Codex as well.
+Tabfold waits 25 seconds after the latest change and leaves at least ten minutes between automatic reviews. The menu tells you when the next check is due and what's holding it up.
 
-When a stand-in did the work, the activity list says which one. Every model that gets asked counts as an AI run.
+<details>
+<summary>Why is Tabfold waiting?</summary>
 
-## Undo
+A regular Ardia window needs to be in front, with a click, scroll or keypress in the last 45 seconds. Mouse movement alone doesn't count. Automatic reviews wait while your Mac sleeps or is locked, while the active page loads or plays audio, and while a page fills the screen.
 
-The last ten groupings each have their own **Undo** under Activity for up to seven days, and you can undo them in any order. The menu and Overview have a button for the latest one during its first twelve hours. ⌘Z works wherever you can see that grouping.
+If you leave while a model is thinking, Tabfold keeps the result for up to 30 minutes. Pausing cancels pending automatic moves. A grouping you requested yourself can still go ahead. Changing your wishes or excluded sites cancels any plan that used the old settings.
 
-<img src="Previews/Overview.png" width="740" alt="The Overview pane with the latest grouping, its Undo button and a list of the tabs and groups in the current window">
+</details>
 
-Tabs go back to where they were, even if you have moved, closed or opened others since. If a group was there before and got its symbol from Tabfold, it gets the default folder back. Tabs you moved elsewhere and icons you changed stay put. So do the tabs in a group you have pinned or shared in the meantime.
+## Choosing a model
 
-If some of the tabs are in a window or profile that isn't showing, Tabfold puts back the ones it can reach and tells you about the rest. When you close a window, its groupings stay in the list, and you can undo them after you reopen it. Automatic checks skip tabs you ungrouped until you go to another site in them or reopen them.
+In **Settings → AI models**, pick a model from your Codex account. Tabfold uses GPT-6 Luna by default. ChatGPT requests use your account's allowance and run at low reasoning effort.
 
-## Menu bar and Thaw
+If you choose a **Fallback model**, it gets the same tabs when the first model fails or takes longer than 45 seconds. Most ChatGPT models share an allowance, so a usage limit can affect both. Tabfold skips the second ChatGPT model when Codex is unavailable or signed out.
 
-<img src="Previews/MenuBar.png" width="560" alt="The five menu bar icons: watching, sorting, just grouped, paused and needs you">
+**Apple Intelligence** can try last, even if you've reached a ChatGPT limit. It runs on your Mac, handles up to 40 tabs at a time and tends to find fewer groups. Enabling it still gives your chosen ChatGPT models the first try.
 
-After Ardia confirms a grouping, the dog raises its ear and smiles for 20 seconds. This works for automatic and manual runs. It sleeps while automatic grouping is paused. Three dots mean it's working on something you asked for, and an exclamation mark means something needs your attention.
+<details>
+<summary>Settings preview, request limits and retries</summary>
 
-In Thaw, **Modules → Triggers** and **Layout → Show When Its Icon Changes** let Thaw watch the icon. On macOS 27, Thaw can miss changes while the icon is hidden.
+<p align="center">
+  <img src="Previews/Settings.png" width="680" alt="Settings with selectors for the primary and fallback models, the Apple Intelligence checkbox and the Look sooner switches">
+</p>
 
-For a direct reveal, keep Thaw running, enable its Settings URI feature and switch on **Reveal the icon in Thaw** in Tabfold's settings. This is optional and off by default. Thaw asks for broad permission to control its settings. Tabfold sends only the [temporary reveal command](https://github.com/thaw-app/Thaw/blob/04feb3a/docs/URI_SCHEMES.md#L459) with its own bundle ID. It checks whether commands are enabled and whether Tabfold is on Thaw's approval list. It never sends tab details to Thaw or writes Thaw's settings.
+Each ChatGPT request covers up to 64 loose tabs and 40 existing groups, with up to four sites per group. In larger windows, tabs take turns. **Organize Now** tells you how many are left.
 
-**Test** tries the smile and any enabled reveal without moving tabs or using AI. Thaw decides when to hide the item again. To revoke permission, remove Tabfold from Thaw's approved apps.
+Before an automatic fallback, Tabfold checks that you're still using the same Ardia window and that the page is ready. Each model request counts as an AI run. Activity shows which fallback answered.
+
+If all models fail, automatic reviews usually pause for five minutes to an hour. When Codex gives a reset time for a usage limit, Tabfold waits until then or tries again in six hours, whichever comes first. After you sign back in to Codex, Tabfold usually notices within a minute.
+
+</details>
 
 ## Privacy
 
-The model receives site names, short titles, group names with some of their sites, your wishes and a flag for which tabs changed. Tabfold leaves out page contents, full URLs and browser identifiers. To see the exact list for the current window, open **See what gets sent about this window** under Privacy. Looking at it sends nothing. Apple Intelligence gets the same details, but they never leave your Mac. With more than 64 loose tabs, it also says how many have to wait their turn.
+Open **Privacy → See what gets sent about this window** to inspect the proposed request on your Mac. Opening the preview sends nothing.
 
-Tabfold cuts web addresses, email addresses, phone and card numbers, sign-in codes and anything that looks like a password or key out of titles and group names before it sends them. It can miss some, and titles can contain other private information. Turn off **Include short tab titles** or add sites to skip to limit what gets shared.
+ChatGPT receives site names, short tab titles, group names with some of their sites, your wishes and a flag for which tabs changed. Page contents, full URLs and browser identifiers stay out of the request. Apple Intelligence processes its requests on your Mac.
 
-Tabfold stores its settings, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. The file doesn't contain tab titles or full URLs. Use **Show in Finder** under Privacy to inspect it. If Tabfold can't read the file, it leaves it alone and offers to start with an empty one. Your settings and skipped sites come along if they are still readable. If they aren't, or if you move the damaged file away while Tabfold is open, Tabfold starts out paused and asks you to set them again.
+Tabfold filters common sensitive details from titles and group names, including email addresses, phone numbers, card numbers and sign-in codes. It can miss things. You can turn off **Include short tab titles** or exclude individual sites.
 
-The app runs `codex exec` in ephemeral, read-only mode with shell tools, apps, plugins, hooks, browsing and web search disabled. It reads the time since input without collecting the keys you press. Tabfold needs no Accessibility or Screen Recording permission.
+<details>
+<summary>Local storage and permissions</summary>
 
-## Build and run
+Tabfold stores settings, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. Tab titles and full URLs stay out of this file. Click **Show in Finder** under Privacy to inspect it.
 
-Use macOS 26 or newer, Xcode with the macOS 26 SDK or newer, [Codex CLI](https://developers.openai.com/codex/cli/) signed in to ChatGPT, and the Ardia CLI with browser control enabled. The app checks `~/.local/bin`, `/opt/homebrew/bin` and `/usr/local/bin`. It also checks Ardia's bundled CLI location.
+If Tabfold can't read the file, it preserves the original and offers to start over. It carries over readable settings and excluded sites. If it can't recover them, it starts paused so you can set them again.
+
+Tabfold runs `codex exec` in ephemeral, read-only mode with shell tools, apps, plugins, hooks, browsing and web search disabled. It checks how long it's been since your last input without recording what you type. It needs neither Accessibility nor Screen Recording permission.
+
+</details>
+
+## The sheepdog in the menu bar
+
+<p align="center">
+  <img src="Previews/MenuBar.png" width="560" alt="The five sheepdog icons for watching, sorting, just grouped, paused and needs you">
+</p>
+
+The dog raises an ear and smiles for 20 seconds after Ardia confirms a grouping. Three dots mean it's working on a request you made. A sleeping dog means automatic grouping is paused. An exclamation mark means something needs your attention.
+
+<details>
+<summary>See the menu</summary>
+
+<p align="center">
+  <img src="Previews/Menu.png" width="362" alt="The Tabfold menu with the next check time, recent groups, Undo, a list of open tabs and Organize Now">
+</p>
+
+</details>
+
+<details>
+<summary>Show the icon temporarily with Thaw</summary>
+
+In Thaw, enable **Modules → Triggers** and **Layout → Show When Its Icon Changes**. On macOS 27, Thaw can miss changes while the icon is hidden.
+
+For a direct reveal, keep Thaw running, enable its Settings URI feature and turn on **Reveal the icon in Thaw** in Tabfold. This is off by default. Thaw asks for broad permission to control its settings. Tabfold only sends the [temporary reveal command](https://github.com/thaw-app/Thaw/blob/04feb3a/docs/URI_SCHEMES.md#L459) with its own bundle ID. It checks for permission, keeps tab details private and leaves Thaw's settings alone.
+
+Click **Test** to try the smile and reveal without moving tabs or asking a model. Thaw decides when to hide the icon again. Remove Tabfold from Thaw's approved apps to revoke permission.
+
+</details>
+
+## Build from source
+
+Use Xcode with the macOS 26 SDK or newer. Tabfold looks for the command line tools in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` and Ardia's bundled CLI location.
 
 ```sh
 swift test
@@ -96,11 +160,16 @@ Scripts/build.sh
 dist/Tabfold.app/Contents/MacOS/Tabfold --diagnose
 ```
 
-Copy `dist/Tabfold.app` to your Applications folder and launch it. Turn on **Open at login** in Settings to start quietly when you sign in. The build script signs the app locally. It doesn't create a Developer ID signature or notarize the app.
+The build script signs `dist/Tabfold.app` locally. To explore the interface with sample tabs, run the gallery. It closes after two minutes. You can choose other scenes and panes from [Samples.swift](Sources/Tabfold/Samples.swift).
 
-To look at the interface without touching your tabs, run the app with `--gallery` and any of the scenes or panes in `Samples.swift`, for example `--gallery news activity dark`. It shows invented tabs and closes by itself after two minutes.
+```sh
+dist/Tabfold.app/Contents/MacOS/Tabfold --gallery news activity dark
+```
 
-The default test suite uses simulated tabs and a test clock. These optional checks use the installed CLIs.
+<details>
+<summary>Run the optional integration tests</summary>
+
+The default suite uses simulated tabs and a test clock. These checks use the installed tools or the on-device model.
 
 ```sh
 # Read the current Ardia window without moving any tabs.
@@ -115,3 +184,9 @@ TABFOLD_CHECK_APPLE=1 swift test --filter sampleAppleIntelligence
 # Group and undo tabs in a separate Ardia that runs with its own data folder.
 TABFOLD_SPARE_ARDIA=/path/to/data swift test --filter groupAndUndoInASpareArdia
 ```
+
+</details>
+
+---
+
+Tabfold is an independent project. It has no affiliation with Ardia, OpenAI or Thaw.
