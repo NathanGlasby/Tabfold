@@ -19,7 +19,8 @@ mkdir -p "$app/Contents/MacOS" "$resources"
 cp "$bin/Tabfold" "$app/Contents/MacOS/Tabfold"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 cp Resources/Groups.schema.json "$resources/Groups.schema.json"
-xcrun actool Resources/AppIcon.icon --compile "$resources" --platform macosx \
+# actool runs as a shared service, so it needs the full path to find this checkout's icon.
+xcrun actool "$PWD/Resources/AppIcon.icon" --compile "$resources" --platform macosx \
     --minimum-deployment-target 26.0 --target-device mac --app-icon AppIcon \
     --output-partial-info-plist "$PWD/.build/AppIcon.plist" --output-format human-readable-text --warnings --errors
 /usr/libexec/PlistBuddy -c "Merge .build/AppIcon.plist" "$app/Contents/Info.plist"

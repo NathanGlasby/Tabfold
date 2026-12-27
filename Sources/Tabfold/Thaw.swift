@@ -8,6 +8,12 @@ struct Thaw {
     nonisolated static let tabfoldID = "app.tabfold.macos"
     nonisolated static let request = URL(string: "thaw://reveal-item?bundle=" + tabfoldID)!
 
+    /// Why Thaw can't be asked yet. Only an explicit setup or test may bring up Thaw's own question.
+    nonisolated static func refusal(enabled: Bool?, allowed: [String]?, interactive: Bool) -> String? {
+        guard enabled == true else { return "Turn on Settings URI in Thaw, then click Test." }
+        return interactive || allowed?.contains(tabfoldID) == true ? nil : "Click Test to ask Thaw for permission."
+    }
+
     var installed: @MainActor () -> Bool = {
         NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) != nil
     }
@@ -18,14 +24,10 @@ struct Thaw {
             return interactive ? "Open Thaw to try the reveal." : nil
         }
 
-        // Only an explicit setup or test may initiate an authorization prompt.
         // Never write to Thaw's preferences. Thaw verifies the sender itself.
         let enabled = CFPreferencesCopyAppValue("SettingsURIEnabled" as CFString, bundleID as CFString) as? Bool
-        guard enabled == true else { return "Enable Settings URI in Thaw, then click Test icon." }
         let allowed = CFPreferencesCopyAppValue("SettingsURIWhitelist" as CFString, bundleID as CFString) as? [String]
-        guard interactive || allowed?.contains(tabfoldID) == true else {
-            return "Click Test icon to request permission from Thaw."
-        }
+        if let refusal = refusal(enabled: enabled, allowed: allowed, interactive: interactive) { return refusal }
 
         let config = NSWorkspace.OpenConfiguration()
         config.activates = false

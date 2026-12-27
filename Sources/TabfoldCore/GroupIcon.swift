@@ -20,7 +20,7 @@ public enum SidebarIcon: Equatable, Sendable {
     }
 }
 
-/// Luna chooses a topic in the grouping response. Only the local app can
+/// The model chooses a topic in the grouping response. Only the local app can
 /// turn that topic into a value for Ardia's icon picker.
 public enum GroupIcon: String, Codable, CaseIterable, Sendable {
     case video, music, audio, games, social, messages, news, reading, research, education
@@ -70,4 +70,24 @@ public enum GroupIcon: String, Codable, CaseIterable, Sendable {
     }
 
     public var ardiaValue: String { "symbol:" + symbol }
+
+    /// The Ardia colour that suits the topic, for people who like coloured groups.
+    public var color: GroupColor {
+        switch self {
+        case .video, .health, .calendar: .red
+        case .music, .audio, .design: .pink
+        case .games, .ai, .science: .purple
+        case .social, .code, .data, .work: .blue
+        case .messages, .security, .finance, .sport, .maps, .nature: .green
+        case .news, .photos, .shopping, .food: .orange
+        case .reading, .education, .power, .writing, .home: .yellow
+        case .research, .network, .cloud, .travel: .cyan
+        case .tools, .hardware, .files, .collection: .grey
+        }
+    }
+}
+
+/// The names Ardia uses for its group colours.
+public enum GroupColor: String, Sendable, CaseIterable {
+    case grey, blue, red, yellow, green, pink, purple, cyan, orange
 }

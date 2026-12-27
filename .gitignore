@@ -9,5 +9,7 @@ Previews/*
 !Previews/Overview.png
 !Previews/Settings.png
 !Previews/AppIcon.png
+!Previews/Menu.png
+!Previews/MenuBar.png
 memory.json
 *.log
