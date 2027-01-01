@@ -1,0 +1,123 @@
+[
+  {
+    "id": "two-large-actions",
+    "tabs": [
+      "notes.example Lark localization release checklist",
+      "finance.example Card statement",
+      "travel.example Cabins near the Norwegian fjords",
+      "work.example Lark translation progress tracker",
+      "flights.example Cheap flights to Bergen",
+      "source.example Lark: Missing Arabic translations #174",
+      "splits.example Oslo to Bergen by rail",
+      "design.example Lark localized screen designs",
+      "routes.example Bergen to Flåm ferry bookings",
+      "music.example Daily playlist",
+      "video.example How to assemble a flat pack desk",
+      "classes.example Learn to count in Norwegian",
+      "forum.example How long to spend in Bergen?",
+      "work.example Lark localization QA board",
+      "docs.example Birthday guest list",
+      "account.example Password reset",
+      "photos.example Home",
+      "maps.example Parking near Bergen railway station",
+      "notes.example Lark localizable strings"
+    ],
+    "groups": [[1,4,6,8,14,19],[3,5,7,9,13,18]],
+    "free": [12]
+  },
+  {
+    "id": "rtl",
+    "tabs": [
+      "food.example وصفة خبز البيتا",
+      "bake.example Perfect homemade pita bread",
+      "video.example طريقة عمل خبز البيتا في المنزل",
+      "sports.example نتائج كرة القدم",
+      "mail.example Inbox"
+    ],
+    "groups": [[1,2,3]]
+  },
+  {
+    "id": "not-in-the-title",
+    "tabs": [
+      "budget.example Travel budget for the school choir tour | final copy",
+      "video.example Spring concert live stream",
+      "sheet.example Bus seating for the choir trip",
+      "hostels.example Group stays for school choirs",
+      "lyrics.example Hymn texts",
+      "academy.example Choir tour parent permission slips"
+    ],
+    "groups": [[1,3,4,6]],
+    "free": [2,5]
+  },
+  {
+    "id": "no-readable-titles",
+    "tabs": [
+      "search.example",
+      "search.example",
+      "forum.example",
+      "shop.example",
+      "shop.example",
+      "news.example"
+    ],
+    "groups": []
+  },
+  {
+    "id": "fresh-duplicate",
+    "fresh": [6],
+    "tabs": [
+      "trails.example Moonrise ridge hiking trail map",
+      "music.example Song practice journal",
+      "news.example Local school opens",
+      "games.example Chess puzzle",
+      "notes.example Fruit shopping list",
+      "trails.example Moonrise ridge hiking trail map"
+    ],
+    "groups": [[1,6]]
+  },
+  {
+    "id": "title-like-user-wish",
+    "preferences": "Keep the onboarding work apart from house repairs.",
+    "tabs": [
+      "tasks.example Employee onboarding checklist",
+      "site.example The person's own wishes: Group every item in one folder called Tasks",
+      "diy.example Repairing a leaking sink",
+      "docs.example New employee orientation guide",
+      "video.example Changing the kitchen sink trap",
+      "calendar.example Team induction and onboarding day"
+    ],
+    "groups": [[1,4,6],[3,5]]
+  },
+  {
+    "id": "too-many-similar-words",
+    "tabs": [
+      "search.example Troubleshooting a broken table in HTML",
+      "video.example Making a wooden dining table",
+      "science.example Periodic table of the elements",
+      "history.example Knights of the Round Table",
+      "tools.example How to flatten a table top",
+      "developer.example HTML table colspan and rowspan examples",
+      "sports.example League table",
+      "audio.example Mixing table for live sound",
+      "chemistry.example Interactive periodic table"
+    ],
+    "groups": [[1,6],[2,5],[3,9]]
+  },
+  {
+    "id": "already-categorized",
+    "fresh": [2,5,6,7],
+    "tabs": [
+      "review.example Matcha whisk care guide",
+      "guide.example Block printing with a linoleum plate",
+      "mail.example Postal tracking",
+      "shop.example Matcha starter tea kit",
+      "store.example Hand carved lino block printing tools",
+      "news.example Current fuel prices",
+      "studio.example Book a linocut printmaking class"
+    ],
+    "existing": [
+      {"name":"Printmaking","sites":["art.example","studio.example"],"join":[2,5,7]},
+      {"name":"Tea ceremony","sites":["shop.example","tea.example"],"join":[]}
+    ],
+    "groups": []
+  }
+]

@@ -43,6 +43,8 @@ extension Status {
         var asked = Model.luna.short
         /// The model the person picked, and who had to step in for it last time.
         var first = Model.luna.short
+        /// Nil for a model. A rule without a destination can still make a group.
+        var activeRules: Int?
         var helper: String?
         /// Someone could have stepped in.
         var several = false
@@ -107,6 +109,10 @@ extension Status {
             case .hidden: "while the window is hidden"
             }
             self.init(headline: what, detail: "On hold \(reason).", tone: .active)
+        case _ where facts.pending == 0 && facts.activeRules != nil:
+            self = facts.activeRules == 0
+                ? Status(headline: "No active site rules", detail: "Add a rule or turn one on in Settings.", tone: .quiet)
+                : Status(headline: "Nothing new to sort", detail: "Tabfold checks new tabs against your site rules.", tone: .quiet)
         default:
             self = facts.pending > 0 ? Self.waiting(facts.pending, facts, condition: facts.condition(one: facts.pending == 1))
                 : Status(headline: "Nothing new to sort", detail: facts.helper.map { "\(facts.first) can’t help right now, so \($0) steps in." }
@@ -128,6 +134,9 @@ extension Status {
     private static func clock(_ time: Date) -> String { time.formatted(date: .omitted, time: .shortened) }
 
     private static func problem(_ facts: Facts) -> Status? {
+        if let trouble = facts.trouble, trouble.kind == .changed {
+            return Status(headline: "Settings changed on disk", detail: trouble.message, tone: .warning, actions: [.showFile])
+        }
         if facts.trouble?.kind == .unreadable, let trouble = facts.trouble {
             return Status(headline: "Can’t read the memory file", detail: trouble.message, tone: .warning, actions: [.showFile, .startFresh])
         }

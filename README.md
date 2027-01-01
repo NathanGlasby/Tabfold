@@ -19,11 +19,13 @@
 
 ## Get started
 
+Download Tabfold to organize your Ardia tabs. Automatic grouping is on by default. Click **Preview** beside **Organize Now** to check the suggestions before moving anything.
+
 You'll need an Apple silicon Mac running macOS 26 or later. The app is signed locally and hasn't been notarized by Apple.
 
 1. Enable the command line tool and browser control in Ardia.
 2. [Download the latest release](https://github.com/NathanGlasby/Tabfold/releases/latest), unzip the macOS archive and drag `Tabfold.app` into Applications. If you're updating, quit Tabfold first.
-3. Sign in to ChatGPT through the [Codex CLI](https://developers.openai.com/codex/cli/). To use Tabfold without Codex, enable Apple Intelligence in System Settings and in Tabfold under **Settings → AI models**.
+3. To use ChatGPT, sign in through the [Codex CLI](https://developers.openai.com/codex/cli/). In 1.4.0 you can also choose **Apple Intelligence** or **Site rules** under **Settings → Group with** and skip the sign-in.
 
 Open Tabfold and click the sheepdog in the menu bar. The first time Tabfold sees your windows, it leaves your tabs in place. Click **Organize Now** to sort them right away, even while automatic grouping is paused. To start Tabfold when you sign in, turn on **Open at login** in Settings.
 
@@ -31,7 +33,11 @@ Open Tabfold and click the sheepdog in the menu bar. The first time Tabfold sees
 
 A single tab can join an existing group. It takes at least two related tabs to start a new one. For example, a hotel page can join *Lisbon trip* while a few guitar lessons form their own group.
 
-- **Jump to a tab.** Click the sheepdog, expand a group and pick a tab. Right-click the dog for quick actions.
+- **Preview groups.** Click **Preview** beside **Organize Now**. Uncheck a whole group or individual tabs, rename new groups, then click **Move**. Tabfold waits up to ten minutes while you decide. Applying the preview reuses the answer. Cancel leaves your tabs in place.
+- **Group tabs yourself.** Click **Pick Tabs** in Overview or right-click a loose tab and choose **Group Selected Tabs**. Pick one tab to join an existing group or at least two to start a new one. In long lists, filter by title or site and click **Select shown**. The count tells you how many checked tabs are outside the filter. You can move up to 64 tabs at once without AI.
+- **Jump to a tab.** Click the magnifying glass or press **⌘F** in Tabfold. Search titles, sites and group names across regular windows in the same profile. Use the arrow keys and Return to switch. If the same address is open more than once, check **Duplicates** to find the copies. Search stays on your Mac and never closes a tab.
+- **Keep one tab loose.** Right-click an ungrouped tab and choose **Keep Loose**. Automatic grouping skips it until you change sites or choose **Allow Automatic Grouping**. You can still group it by hand.
+- **Take a break.** Click the pause button for 15 minutes, an hour, until 8 AM tomorrow or until you resume. A timed pause survives a restart.
 - **Set your preferences.** Under **Settings → Your wishes**, tell the model how you like to group tabs in up to 300 characters. Try "Keep work and personal tabs apart." You can also turn on **Color new groups by topic**.
 - **Undo a grouping.** Use **Undo** in the menu or Overview for the latest grouping within 12 hours. You can also press ⌘Z while it's visible. Under **Activity**, you can undo the last ten groupings in any order for up to seven days.
 
@@ -57,7 +63,7 @@ If some tabs are in a window or profile Tabfold can't reach, it restores the oth
 
 ## When Tabfold runs
 
-Tabfold checks the sidebar on your Mac about every 20 seconds while you use Ardia. These checks don't use AI. Once an hour, Tabfold asks a model to review any changes.
+Tabfold checks the sidebar on your Mac about every 20 seconds while you use Ardia. These checks don't use AI. Once an hour, Tabfold reviews any changes using your chosen method.
 
 Opening a tab or visiting a different site in the active tab counts as a change. In a window you open later, every tab counts as new. Reloading a page, switching tabs or getting a new page title doesn't trigger a review.
 
@@ -69,7 +75,7 @@ Under **Settings → Look sooner**, you can turn each of these triggers on or of
 | Several new tabs | You open four tabs within three minutes. |
 | Focused work | You open a tab after ten minutes of work in another tab. |
 
-Tabfold waits 25 seconds after the latest change and leaves at least ten minutes between automatic reviews. The menu tells you when the next check is due and what's holding it up.
+Tabfold waits 25 seconds after the latest change and leaves at least ten minutes between automatic AI requests. The menu tells you when the next check is due and what's holding it up.
 
 <details>
 <summary>Why is Tabfold waiting?</summary>
@@ -80,13 +86,25 @@ If you leave while a model is thinking, Tabfold keeps the result for up to 30 mi
 
 </details>
 
-## Choosing a model
+## Choosing how to group tabs
 
-In **Settings → AI models**, pick a model from your Codex account. Tabfold uses GPT-6 Luna by default. ChatGPT requests use your account's allowance and run at low reasoning effort.
+Under **Settings → Group with**, choose one of three methods.
+
+| Method | What happens |
+| --- | --- |
+| ChatGPT | Tabfold asks the model you choose in Codex. You can select a fallback. |
+| Apple Intelligence | The model on your Mac handles the whole request. If it can't, your tabs stay put. |
+| Site rules | You choose which sites belong together. Tabfold matches them on your Mac without an AI request. |
+
+For a site rule, click **Add Site Rule**, name the group and enter sites separated by commas or line breaks. You can paste links. Tabfold keeps just the site name, drops a leading `www.` and treats other subdomains separately. For example, a rule called *Train trip* might include `tickets.example` and `maps.example`. A rule can join an existing group with the same name. Skipped sites always take priority.
+
+### ChatGPT and fallbacks
+
+Tabfold uses GPT-6 Luna by default. ChatGPT requests use your account's allowance and run at low reasoning effort.
 
 If you choose a **Fallback model**, it gets the same tabs when the first model fails or takes longer than 45 seconds. Most ChatGPT models share an allowance, so a usage limit can affect both. Tabfold skips the second ChatGPT model when Codex is unavailable or signed out.
 
-**Apple Intelligence** can try last, even if you've reached a ChatGPT limit. It runs on your Mac, handles up to 40 tabs at a time and tends to find fewer groups. Enabling it still gives your chosen ChatGPT models the first try.
+**Apple Intelligence** can try last, even if you've reached a ChatGPT limit. It runs on your Mac, handles up to 40 tabs at a time and tends to find fewer groups. When selected as a fallback, it gives your ChatGPT models the first try. Choose **Apple Intelligence** under **Group with** to keep every request on this Mac.
 
 <details>
 <summary>Settings preview, request limits and retries</summary>
@@ -105,7 +123,7 @@ If all models fail, automatic reviews usually pause for five minutes to an hour.
 
 ## Privacy
 
-Open **Privacy → See what gets sent about this window** to inspect the proposed request on your Mac. Opening the preview sends nothing.
+Open **Privacy → See what gets sent about this window** to inspect the proposed request on your Mac. Opening that disclosure sends nothing. The **Preview** button in the menu asks your chosen grouping method for suggestions, so it can use a ChatGPT request.
 
 ChatGPT receives site names, short tab titles, group names with some of their sites, your wishes and a flag for which tabs changed. Page contents, full URLs and browser identifiers stay out of the request. Apple Intelligence processes its requests on your Mac.
 
@@ -114,9 +132,9 @@ Tabfold filters common sensitive details from titles and group names, including 
 <details>
 <summary>Local storage and permissions</summary>
 
-Tabfold stores settings, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. Tab titles and full URLs stay out of this file. Click **Show in Finder** under Privacy to inspect it.
+Tabfold stores settings, site rules, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. Tab titles and full URLs stay out of this file. Click **Show in Finder** under Privacy to inspect it.
 
-If Tabfold can't read the file, it preserves the original and offers to start over. It carries over readable settings and excluded sites. If it can't recover them, it starts paused so you can set them again.
+If Tabfold can't read the file, it preserves the original and offers to start over. It carries over readable settings and excluded sites. If it can't recover them, it starts paused so you can set them again. If another copy of Tabfold changes the file, the older copy stops making changes. Quit both copies and reopen the one you want to use.
 
 Tabfold runs `codex exec` in ephemeral, read-only mode with shell tools, apps, plugins, hooks, browsing and web search disabled. It checks how long it's been since your last input without recording what you type. It needs neither Accessibility nor Screen Recording permission.
 
@@ -157,14 +175,11 @@ Use Xcode with the macOS 26 SDK or newer. Tabfold looks for the command line too
 ```sh
 swift test
 Scripts/build.sh
-dist/Tabfold.app/Contents/MacOS/Tabfold --diagnose
 ```
 
-The build script signs `dist/Tabfold.app` locally. To explore the interface with sample tabs, run the gallery. It closes after two minutes. You can choose other scenes and panes from [Samples.swift](Sources/Tabfold/Samples.swift).
+The build script signs `dist/Tabfold.app` locally.
 
-```sh
-dist/Tabfold.app/Contents/MacOS/Tabfold --gallery news activity dark
-```
+The [grouping benchmark](Benchmarks/Grouping/README.md) includes 126 everyday examples and 31 busy windows with up to 64 loose tabs. Its default command checks the examples offline. Live model runs are optional.
 
 <details>
 <summary>Run the optional integration tests</summary>

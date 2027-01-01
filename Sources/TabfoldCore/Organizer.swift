@@ -25,7 +25,7 @@ public enum Mode: Sendable { case automatic, refresh, manual }
 
 /// A problem that lasts until something changes. It clears itself as soon as the same step works again.
 public struct Trouble: Equatable, Sendable {
-    public enum Kind: Sendable { case ardia, model, storage, unreadable, lost }
+    public enum Kind: Sendable { case ardia, model, storage, unreadable, changed, lost }
     public let kind: Kind
     public let message: String
     /// When it may well be over. Nil if the person has to do something about it.
@@ -67,6 +67,7 @@ public final class Organizer {
     public private(set) var phase: Phase = .waiting
     public private(set) var space: Space?
     public private(set) var busy = false
+    public private(set) var draft: GroupingDraft?
     /// The answer to the last thing the person asked for. What didn't fit and what becomes of the tab in use are part of it
     /// for as long as they're true.
     public var note: String? { Self.joined(said, more, explains ? destination.map { Self.follows($0, elsewhere: elsewhere) } : nil) }
@@ -111,6 +112,8 @@ public final class Organizer {
         let made: Date
         /// Who made it, if someone had to step in for the model the person picked.
         let by: Model?
+        var usesRules = false
+        var updateIcons = true
         /// When a model had looked at the window before that.
         var earlier: Date?
         /// How often Ardia was asked for these moves and did nothing.
@@ -133,7 +136,7 @@ public final class Organizer {
         let eligible: Set<String>
         /// After a restart, Ardia's windows can take a moment to come back.
         func shows(in workspace: Workspace) -> Bool {
-            workspace.spaces.contains { !eligible.isDisjoint(with: $0.order) || !record.remaining(in: $0).isEmpty }
+            !eligible.isSubset(of: record.inClosedWindows(workspace.spaces))
         }
     }
 
@@ -159,11 +162,12 @@ public final class Organizer {
         lost ? Trouble(kind: .lost, message: "The memory file couldn’t be read. Set them again before you resume.") : nil
     }
     public var unreadable: Bool { storageTrouble?.kind == .unreadable }
+    public var settingsLocked: Bool { unreadable || storageTrouble?.kind == .changed }
     public var pending: Int { fresh.count }
     /// The tabs in the current window that are waiting for a look.
     public var fresh: Set<String> {
         guard let space, let waiting = memory.watches[space.key]?.pending, !waiting.isEmpty else { return [] }
-        return Set(space.tabs.map(\.id)).intersection(waiting.keys).subtracting(placed)
+        return Set(memory.settings.automaticTabs(in: space).map(\.id)).intersection(waiting.keys).subtracting(placed)
     }
     /// Tabs in the current window that are about to move once the person is back or the page is ready.
     public var waitingToMove: Int { fitting.reduce(0) { $0 + ($1.split().now?.ids.count ?? 0) } }
@@ -207,14 +211,16 @@ public final class Organizer {
     public var elsewhere: Bool { space?.focused == false }
     /// A plan the person asked for by hand still has to go ahead. Even a pause doesn't change that.
     public var owesMoves: Bool { held.contains { $0.trigger == .manual } }
-    public var canUndo: Bool { memory.undo != nil && !phase.working && !unreadable }
+    public var canUndo: Bool { draft == nil && !phase.working && !settingsLocked && memory.undos.contains { $0.valid(at: clock()) } }
     /// Whether an activity line still has a way back, even if something else has to finish first.
-    public func hasUndo(_ entry: Entry) -> Bool { !unreadable && memory.undos.contains { $0.entry == entry.id } }
+    public func hasUndo(_ entry: Entry) -> Bool { !settingsLocked && memory.undos.contains { $0.entry == entry.id && $0.valid(at: clock()) } }
     public var canOrganize: Bool { obstacle == nil }
 
     /// Why "Organize now" has nothing to do yet.
     public var obstacle: String? {
+        if draft != nil { return "Finish choosing tabs first." }
         if unreadable { return "Tabfold can’t read its memory file." }
+        if storageTrouble?.kind == .changed { return storageTrouble?.message }
         if phase.working { return "Tabfold is already working." }
         guard let space else { return contact == .silent ? "Ardia hasn’t answered yet." : "Open a regular Ardia window first." }
         if space.tabs.isEmpty {
@@ -243,9 +249,16 @@ public final class Organizer {
 
     /// Exactly what "Organize now" would tell the model about this window.
     public var request: Review.Request? {
-        guard let space, let watch = memory.watches[space.key] else { return nil }
-        return Review(space: space, tabs: watch.candidates(in: space, manual: true), fresh: [], trigger: .manual,
-                      shareTitles: memory.settings.shareTitles).request
+        let settings = memory.settings
+        guard !settingsLocked, settings.method != .rules, let space, let watch = memory.watches[space.key],
+              let latest = lastReadiness, latest.key == space.key, latest.state.block != .hidden,
+              checked.isSuperset(of: space.tabs.map(\.id)), checked.isSuperset(of: space.memberIDs) else { return nil }
+        var ready = confirmedDestinations(in: space, state: latest.state)
+        ready.tabs.removeAll { latest.state.unavailable.contains($0.id) }
+        var review = Review(space: ready, tabs: watch.candidates(in: ready, manual: true), fresh: Set(watch.pending.keys),
+                            trigger: .manual, shareTitles: settings.shareTitles, preferences: settings.preferences)
+        review.previousLooks = watch.looked ?? [:]
+        return (settings.method == .apple ? AppleIntelligence.firstBatch(review) : review).request
     }
 
     @ObservationIgnored private let browser: any BrowserClient
@@ -257,7 +270,6 @@ public final class Organizer {
     @ObservationIgnored private var lastWrite: Date?
     @ObservationIgnored private var lastPresence = Presence(frontmost: false, awake: true, inputAge: .infinity, sinceActivation: 0)
     @ObservationIgnored private var sent: Sent?
-    @ObservationIgnored private var undoing: Undoing?
     /// The window on show with the sites the person skips still in it.
     @ObservationIgnored private var whole: Space?
     /// Why the window in front has to wait, from the last look at its state.
@@ -277,10 +289,13 @@ public final class Organizer {
     /// Groupings whose window is closed. It may still come back.
     private var closed: Set<UUID> = []
     private var busyTabs: Set<String> = []
+    /// Keep the last confirmed tab list for Privacy even when an idle check clears its busy indicator.
+    private var lastReadiness: (key: String, state: Readiness)?
     /// Tabs in a container, which has its own sign-ins. They never move and no model hears of them.
     @ObservationIgnored private var apart: Set<String> = []
-    /// Loose tabs Ardia has been asked about, so it's known whether they live in one.
-    @ObservationIgnored private var checked: Set<String> = []
+    /// The last space checked, including grouped tabs that can contribute site hints.
+    private var checked: Set<String> = []
+    @ObservationIgnored private var lastState: (key: String, when: Date)?
     @ObservationIgnored private var stumbles = 0
 
     public init(browser: any BrowserClient = Ardia(), classifier: any Classifier = Assistants(),
@@ -288,14 +303,20 @@ public final class Organizer {
                 now: @escaping @MainActor () -> Date = { Date() }) {
         self.browser = browser
         self.classifier = classifier
-        self.store = store
+        // Each organizer owns the snapshot that its in-memory settings came
+        // from, even if the caller reuses a LocalStore for the same directory.
+        let session = store.map { LocalStore(directory: $0.directory) }
+        self.store = session
         self.clock = now
-        do { memory = try store?.read() ?? initial }
+        do { memory = try session?.read() ?? initial }
         catch {
             memory = initial
             storageTrouble = Trouble(kind: .unreadable, message: "Nothing in it has changed. Repair it in Finder, or start with an empty one.")
         }
         memory.prune(at: now())
+        // A restart with an unchanged sidebar doesn't need a write. Keep
+        // the last observation as the baseline for the hourly checkpoint.
+        if session != nil { lastWrite = memory.watches.values.map(\.lastSeen).max().map { min($0, now()) } }
         // Tabfold 1.1 kept its one undo without saying which line in the activity list it belongs to.
         if var undo = memory.undo, undo.entry == nil {
             undo.entry = memory.history.first { $0.moved > 0 && abs($0.when.timeIntervalSince(undo.when)) <= 5 }?.id
@@ -309,21 +330,43 @@ public final class Organizer {
 
     @discardableResult
     private func persist() -> Bool {
-        guard !unreadable else { return false }
+        guard !settingsLocked else { return false }
         do {
             try store?.save(memory)
             lastWrite = clock()
             storageTrouble = nil
             return true
-        } catch {
+        } catch { return storageFailure(error) }
+    }
+
+    /// A new copy of memory.json might exclude sites or switch off cloud
+    /// requests. Do not restore a stale set of choices on the next timer tick.
+    @discardableResult
+    private func storageFailure(_ error: any Error) -> Bool {
+        if case LocalStore.Conflict.changed = error {
+            storageTrouble = Trouble(kind: .changed, message: "Quit and reopen Tabfold to load the latest settings.")
+            generation += 1
+            held = []
+            draft = nil
+            sent?.outdated = "Your settings changed on disk"
+        } else {
             storageTrouble = Trouble(kind: .storage, message: "Check your free space and the Tabfold folder in Application Support.")
-            return false
         }
+        return false
+    }
+
+    private func settingsAreCurrent() -> Bool {
+        guard !settingsLocked else { return false }
+        do {
+            try store?.checkForChanges()
+            return true
+        } catch { return storageFailure(error) }
     }
 
     /// True once memory can be read and written. A repaired file or a freed-up disk is picked up here.
     private func recovered() -> Bool {
         guard let storageTrouble else { return true }
+        guard storageTrouble.kind != .changed else { return false }
         if storageTrouble.kind == .unreadable {
             do {
                 if let saved = try store?.saved() {
@@ -350,8 +393,13 @@ public final class Organizer {
         guard unreadable else { return }
         // Often only one part of the file is damaged. Skipped sites are a promise, so they come along if they can.
         let settings = store?.salvagedSettings()
-        do { try store?.setAside(now: clock()) } catch {
-            storageTrouble = Trouble(kind: .unreadable, message: "Tabfold can’t move the old memory file. Move it in Finder, then try again.")
+        do { try store?.setAside(now: clock()) }
+        catch let conflict as LocalStore.Conflict {
+            storageFailure(conflict)
+            settle(lastPresence)
+            return
+        } catch {
+            storageTrouble = Trouble(kind: .unreadable, message: "Tabfold couldn’t back up the old file. Check the folder in Finder, then try again.")
             phase = .issue(storageTrouble!.message)
             return
         }
@@ -363,7 +411,7 @@ public final class Organizer {
     /// Returns true when a request already on its way no longer fits the settings and should stop.
     @discardableResult
     public func configure(_ edit: (inout Settings) -> Void) -> Bool {
-        guard !unreadable else { return false }
+        guard !settingsLocked else { return false }
         let old = memory.settings
         var new = old
         edit(&new)
@@ -372,12 +420,14 @@ public final class Organizer {
         // They were asked to set everything again before this.
         if new.enabled && !old.enabled { memory.lost = nil }
         // Someone else gets to try, so what went wrong before no longer counts.
-        if new.models != old.models {
+        let modelsChanged = new.models != old.models
+        if modelsChanged {
             forgive()
             helper = nil
         }
         let changed = new.changesRequest(from: old), paused = old.enabled && !new.enabled
-        let outdated = changed || (paused && automaticRun)
+        if changed || modelsChanged { draft = nil }
+        let outdated = changed || (paused && automaticRun) || (modelsChanged && phase == .thinking)
         if outdated { generation += 1 }
         /// A pause ends what was automatic. What the person asked for by hand still happens.
         func obstacle(_ job: Held) -> String? {
@@ -389,7 +439,11 @@ public final class Organizer {
         if let job = sent?.job, let reason = obstacle(job) { sent?.outdated = reason }
         if new.excluded != old.excluded { show(whole) }
         if !phase.working { settle(lastPresence) }
-        persist()
+        if !persist(), settingsLocked {
+            memory.settings = old
+            if !phase.working { settle(lastPresence) }
+            return phase == .thinking
+        }
         return outdated && phase == .thinking
     }
     @ObservationIgnored private var automaticRun = false
@@ -411,6 +465,7 @@ public final class Organizer {
         lastPresence = Presence(frontmost: reason == .idle, awake: true, inputAge: .infinity, sinceActivation: 0)
         if reason == .waiting {
             show(nil)
+            forgetReadiness()
             ardiaTrouble = nil
             misses = [:]
             contact = .closed
@@ -500,10 +555,27 @@ public final class Organizer {
     /// The window without the tabs Tabfold leaves alone.
     private func movable(_ raw: Space) -> Space { raw.excluding(memory.settings.excluded, apart: apart) }
 
+    private func movable(_ raw: Space, confirmedBy state: Readiness) -> Space {
+        confirmedDestinations(in: movable(raw), state: state)
+    }
+
+    private func confirmedDestinations(in space: Space, state: Readiness) -> Space {
+        var result = space
+        // A group could have changed since the snapshot. Keep it in the sidebar,
+        // but don't offer its name or sites, or let a tab join it on this pass.
+        if !state.missing.isEmpty {
+            for index in result.groups.indices where !state.missing.isDisjoint(with: result.groups[index].members) {
+                result.groups[index].available = false
+            }
+        }
+        return result
+    }
+
     private enum Question { case tabs, state }
 
     private func read(loudly: Bool = false) async throws -> Workspace {
         let workspace = try await ask(.tabs, loudly: loudly) { [browser] in try await browser.workspace() }
+        if memory.followUndoGroups(in: workspace.spaces) { persist() }
         let gone = Set(memory.undos.filter { record in workspace.spaces.allSatisfy { record.remaining(in: $0).isEmpty } }.compactMap(\.entry))
         if closed != gone { closed = gone }
         return workspace
@@ -511,14 +583,23 @@ public final class Organizer {
 
     private func state(of space: Space, loudly: Bool) async throws -> Readiness {
         let state = try await ask(.state, loudly: loudly) { [browser] in try await browser.readiness(space) }
+        if lastReadiness?.key != space.key || lastReadiness?.state != state {
+            lastReadiness = (space.key, state)
+        }
         hold = state.block.map { (space.key, $0) }
         busyTabs = state.unavailable.subtracting(state.separate)
-        let loose = space.ungrouped.map(\.id)
-        checked.formUnion(loose)
-        apart.subtract(loose)
+        let ids = space.memberIDs.union(space.tabs.map(\.id))
+        if checked != ids { checked = ids }
+        lastState = (space.key, clock())
+        apart.subtract(checked)
         apart.formUnion(state.separate)
         show(whole)
         return state
+    }
+
+    private func forgetReadiness() {
+        lastReadiness = nil
+        lastState = nil
     }
 
     /// Ardia misses a beat while it starts or updates. Only a lasting silence is worth a warning, and it
@@ -529,8 +610,11 @@ public final class Organizer {
             let reply = try await work()
             answered(question)
             return reply
-        } catch let error as TabfoldError {
-            guard case .unreachable(let message) = error else { throw error }
+        } catch {
+            // A failed refresh can leave the window on screen. Privacy must
+            // wait for confirmation before showing what the next request sees.
+            forgetReadiness()
+            guard case TabfoldError.unreachable(let message) = error else { throw error }
             misses[question, default: 0] += 1
             if question == .tabs { contact = .silent }
             if loudly || misses[question, default: 0] >= 3 { ardiaTrouble = Trouble(kind: .ardia, message: message) }
@@ -545,6 +629,13 @@ public final class Organizer {
     }
 
     private func observe(_ workspace: Workspace, selecting raw: Space, now: Date, engaged: Bool) {
+        if !apart.isEmpty {
+            let open = workspace.spaces.reduce(into: Set<String>()) { ids, space in
+                ids.formUnion(space.order)
+                ids.formUnion(space.memberIDs)
+            }
+            apart.formIntersection(open)
+        }
         show(raw)
         let target = movable(raw)
         let previous = memory.watches[target.key]
@@ -577,9 +668,11 @@ public final class Organizer {
     // MARK: Checking
 
     /// A refresh can populate the UI, but is never permission to run a model.
-    public func check(_ mode: Mode, presence: @MainActor () -> Presence) async {
+    public func check(_ mode: Mode, action: GroupingAction = .organize, presence: @MainActor () -> Presence) async {
         guard !busy else { return }
         guard recovered() else { settle(presence()); return }
+        updateTimers()
+        guard draft == nil, mode == .manual || action == .organize else { return }
         if mode == .automatic && (!(memory.settings.enabled || owesMoves) || !presence().engaged) {
             settle(presence())
             return
@@ -594,7 +687,7 @@ public final class Organizer {
             contact = .silent
             if phase == .waiting { phase = .connecting }
         }
-        do { try await run(mode, presence: presence, valid: valid) }
+        do { try await run(mode, action: action, presence: presence, valid: valid) }
         catch {
             if error is CancellationError || !valid() {
                 stopped()
@@ -691,11 +784,25 @@ public final class Organizer {
         memory.retryAfter = nil
     }
 
-    /// A video can have started since the first request, or another window can have come to the front.
-    private func isClear(_ space: Space) async -> Bool {
-        guard let raw = try? await read().foreground, raw.key == space.key,
-              let state = try? await state(of: movable(raw), loudly: false) else { return false }
-        return state.block == nil
+    /// A retry is a new disclosure. Check its pages and destination hints again, even for a manual request.
+    private func isClear(_ review: Review, manual: Bool) async -> Bool {
+        guard let snapshot = try? await read() else { return false }
+        let key = review.space.key
+        let selected = manual ? snapshot.spaces.first { $0.shown && $0.key == key } : snapshot.foreground
+        guard let raw = selected, raw.key == key,
+              let state = try? await state(of: raw, loudly: false),
+              state.block != .hidden, manual || state.block == nil, state.unavailable.isDisjoint(with: review.ids) else { return false }
+        let live = movable(raw, confirmedBy: state)
+        let pages = Dictionary(live.tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        guard review.tabs.allSatisfy({ page in
+            guard let tab = pages[page.id] else { return false }
+            return tab.identity == page.identity && tab.site == page.site && (!review.shareTitles || tab.title == page.title)
+        }) else { return false }
+        let destinations = Dictionary(live.destinations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return review.available.allSatisfy { group in
+            guard let current = destinations[group.id] else { return false }
+            return current.offered == group.offered && current.sites == group.sites
+        }
     }
 
     /// Goes through the chosen models until one has an answer. The next one is another request, so it only gets its turn
@@ -707,11 +814,9 @@ public final class Organizer {
             if model != .apple, problems.contains(where: \.isAboutCodex) { continue }
             if !problems.isEmpty {
                 guard presence().awake, manual || presence().engaged else { break }
-                if !manual {
-                    let clear = await isClear(review.space)
-                    guard valid() else { throw CancellationError() }
-                    guard clear, presence().engaged else { break }
-                }
+                let clear = await isClear(review, manual: manual)
+                guard valid() else { throw CancellationError() }
+                guard clear, presence().awake, manual || presence().engaged, settingsAreCurrent() else { break }
                 memory.attempts.append(clock())
                 guard persist() else {
                     memory.attempts.removeLast()
@@ -733,30 +838,28 @@ public final class Organizer {
         throw TabfoldError.together(problems)
     }
 
-    private func run(_ mode: Mode, presence: @MainActor () -> Presence, valid: () -> Bool) async throws {
+    private func run(_ mode: Mode, action: GroupingAction, presence: @MainActor () -> Presence, valid: () -> Bool) async throws {
         let manual = mode == .manual
         let automatic = mode == .automatic
         let workspace = try await read(loudly: manual)
         guard valid() else { throw CancellationError() }
         if let sent { confirm(sent, in: workspace, aloud: !manual) }
-        if let undoing, undoing.shows(in: workspace) {
-            let outcome = conclude(undoing, in: workspace)
-            if !manual { say(outcome) }
-            persist()
-        }
+        if let result = reconcileUndos(in: workspace), !manual { say(result.outcome) }
         // A private or small window can have the focus. The last regular one stays on show, and nothing moves in it.
         guard let raw = workspace.visible(last: lastFocused) else { show(nil); return }
         let now = clock()
         observe(workspace, selecting: raw, now: now, engaged: automatic && raw.focused && presence().engaged)
-        let target = movable(raw)
+        var target = movable(raw)
         guard storageTrouble == nil else { return }
         await recheckModels(mode)
         guard valid() else { throw CancellationError() }
         sweep(open: Set(workspace.spaces.map(\.key)))
+        let expired = lastState.map { $0.key != raw.key || !(0..<60).contains(now.timeIntervalSince($0.when)) } ?? true
         guard mode != .refresh else {
             // What was unclear or in the way last time gets asked again, so the status doesn't outlive its reason.
-            if misses[.state] != nil || hold?.key == target.key || !busyTabs.isEmpty || !checked.isSuperset(of: target.tabs.map(\.id)) {
-                _ = try await state(of: target, loudly: false)
+            if expired || misses[.state] != nil || hold?.key == target.key || !busyTabs.isEmpty ||
+               !checked.isSuperset(of: raw.tabs.map(\.id)) || !checked.isSuperset(of: raw.memberIDs) {
+                _ = try await state(of: raw, loudly: false)
             }
             return
         }
@@ -771,6 +874,14 @@ public final class Organizer {
             if held(in: target).contains(where: { !$0.reading }) { return }
         }
         guard manual || memory.settings.enabled, let watch = memory.watches[target.key] else { return }
+        // A tab that left its container can be the second loose tab. A cached exclusion
+        // must not keep us from asking Ardia whether there's now enough to sort.
+        var refreshed: Readiness?
+        if !apart.isEmpty, manual || expired, !apart.isDisjoint(with: raw.order) || !apart.isDisjoint(with: raw.memberIDs) {
+            refreshed = try await state(of: raw, loudly: manual)
+            guard valid() else { throw CancellationError() }
+            target = movable(raw)
+        }
         let placed = placed
         func reason(in space: Space) -> Trigger? {
             var space = space
@@ -790,16 +901,23 @@ public final class Organizer {
         }
         /// Plans the person asked for by hand, as far as they still fit.
         let promised = held(in: target).filter { $0.trigger == .manual && $0.plan.fitted(to: target) != nil }
-        let readiness = try await state(of: target, loudly: manual)
+        let readiness: Readiness
+        if let refreshed { readiness = refreshed }
+        else { readiness = try await state(of: raw, loudly: manual) }
         guard valid() else { throw CancellationError() }
+        target = movable(raw, confirmedBy: readiness)
         if !readiness.separate.isEmpty { memory.watches[target.key]?.settle(readiness.separate) }
+        guard readiness.block != .hidden else {
+            if manual { say("Show that Ardia window and try again.") }
+            return
+        }
         // Someone who clicks Organize Now wants an answer, even with a video on.
         guard manual || readiness.block == nil else { return }
         var ready = target
         ready.tabs.removeAll { readiness.unavailable.contains($0.id) }
         // They already asked about every tab that's ready, and the plans are only waiting to go ahead.
         let current = promised.filter { $0.lasts(at: now) }, asked = current.reduce(into: Set<String>()) { $0.formUnion($1.covered) }
-        if manual, !current.isEmpty, asked.isSuperset(of: watch.candidates(in: ready, manual: true).map(\.id)) {
+        if manual, action == .organize, !current.isEmpty, asked.isSuperset(of: watch.candidates(in: ready, manual: true).map(\.id)) {
             var moved = false
             // New wishes or a pause can end the others while the first one moves.
             for job in current where held.contains(where: { $0.id == job.id }) {
@@ -821,46 +939,76 @@ public final class Organizer {
             }
             return
         }
-        let candidates = watch.candidates(in: ready, manual: manual)
-        let review = Review(space: target, tabs: candidates, fresh: Set(watch.pending.keys), trigger: trigger,
+        if action == .pick {
+            guard presence().awake else { return }
+            draft = GroupingDraft(space: ready, suggestions: nil, rules: false, now: clock())
+            return
+        }
+        let rules = memory.settings.method == .rules
+        let matcher = rules ? memory.settings.matcher : nil
+        let candidates = watch.candidates(in: ready, manual: manual, rules: matcher)
+        var review = Review(space: target, tabs: candidates, fresh: Set(watch.pending.keys), trigger: trigger,
                             shareTitles: memory.settings.shareTitles, preferences: memory.settings.preferences)
+        review.previousLooks = watch.looked ?? [:]
         guard presence().awake, manual || presence().engaged else { return }
 
-        let left = manual ? watch.waitingTurn(in: ready, after: candidates, now: now) : []
-        let before = memory
-        // The pause between automatic requests is there to save them. Asking by hand doesn't start it.
-        if !manual { memory.lastAttempt = clock() }
-        memory.attempts.append(clock())
-        memory.prune(at: clock())
-        // Without a saved record, a restart could ask the same thing over and over.
-        guard persist() else { memory = before; return }
-        phase = .thinking
-        asking = candidates.count
-        unanswered = true
-        let answer = try await ask(review, manual: manual, presence: presence, valid: valid)
-        forgive()
-        let by = turn == memory.settings.first ? nil : turn
+        let plan: Plan, covered: Set<String>, by: Model?
+        if let matcher {
+            if manual { ready.tabs = matcher.eligibleTabs(in: ready) }
+            plan = matcher.plan(for: review, apart: readiness.separate, protected: manual ? [] : watch.protected)
+            covered = review.ids
+            by = nil
+        } else {
+            let before = memory
+            // Manual requests don't start the pause between automatic reviews.
+            if !manual { memory.lastAttempt = clock() }
+            memory.attempts.append(clock())
+            memory.prune(at: clock())
+            guard settingsAreCurrent(), persist() else { memory = before; return }
+            phase = .thinking
+            asking = candidates.count
+            unanswered = true
+            let answer = try await ask(review, manual: manual, presence: presence, valid: valid)
+            guard valid() else { throw CancellationError() }
+            forgive()
+            by = turn == memory.settings.models.first ? nil : turn
+            unanswered = false
+            covered = answer.covered ?? review.ids
+            plan = review.plan(answer)
+        }
         helper = by
-        guard valid() else { throw CancellationError() }
-        unanswered = false
+        let considered = candidates.filter { covered.contains($0.id) }
+        behind = manual ? watch.waitingTurn(in: ready, after: considered, now: now) : behind.subtracting(covered)
+        if action == .preview {
+            let message = plan.moves.isEmpty ? (rules ? "No matching site rules" : "No clear matches") : "Previewed groups"
+            let line = Entry(message, when: clock(), trigger: .manual, standIn: by)
+            memory.record(line, alone: true)
+            if plan.moves.isEmpty { say(message + ". Your tabs haven’t moved.") }
+            else if presence().awake {
+                draft = GroupingDraft(space: ready, suggestions: plan, rules: rules, now: clock(), by: by, line: line.id)
+            } else { say("Preview closed. Your tabs haven’t moved.") }
+            persist()
+            return
+        }
         // It takes the place of a plan that was still waiting, if it's about the same tabs.
-        for job in held(in: target) where !job.plan.ids.isDisjoint(with: review.ids) {
+        for job in held(in: target) where !job.plan.ids.isDisjoint(with: covered) {
             discard(job, job.plan.fitted(to: target) == nil ? Self.changed : "A newer answer came before the tabs could move")
         }
         if manual { say(nil) }
-        behind = manual ? left : behind.subtracting(review.ids)
         // A plan that has just been dropped gave its hour back.
-        let plan = review.plan(answer), answered = clock(), earlier = memory.watches[target.key]?.lastReview
+        let answered = clock(), earlier = memory.watches[target.key]?.lastReview
         // The others stay loose, and that's settled even if the plan has to wait.
-        memory.watches[target.key]?.reviewed(review.ids.subtracting(plan.ids), at: answered)
+        memory.watches[target.key]?.reviewed(covered.subtracting(plan.ids), at: answered, partial: covered.count < candidates.count)
         if plan.moves.isEmpty {
-            finish(Entry("No clear matches", when: answered, trigger: trigger, standIn: by),
-                   note: Self.joined("\(turn.short) found no clear matches among \(candidates.count) \(candidates.count == 1 ? "tab" : "tabs").", leftOut()))
+            let message = rules ? "No sites matched a rule." :
+                "\(turn.short) found no clear matches among \(considered.count) \(considered.count == 1 ? "tab" : "tabs")."
+            finish(Entry(rules ? "No matching site rules" : "No clear matches", when: answered, trigger: trigger, standIn: by),
+                   note: Self.joined(message, leftOut()))
             return
         }
-        let job = Held(plan: plan, trigger: trigger, covered: review.ids, made: answered, by: by, earlier: earlier)
+        let job = Held(plan: plan, trigger: trigger, covered: covered, made: answered, by: by, usesRules: rules, earlier: earlier)
         try await carryOut(job, byHand: manual, presence: presence, valid: valid)
-        if manual { say(Self.joined(said, leftOut(besides: review.ids)), explaining: explains) }
+        if manual { say(Self.joined(said, leftOut(besides: covered)), explaining: explains) }
     }
 
     /// Moves what still fits the sidebar. If the person has stepped away or the page is busy, the
@@ -878,18 +1026,21 @@ public final class Organizer {
         }
         let readiness = try await state(of: raw, loudly: byHand)
         guard valid() else { throw CancellationError() }
-        var live = movable(raw)
+        var live = movable(raw, confirmedBy: readiness)
         // Someone who takes tabs out of a group wants them loose. A plan Tabfold asked for before that doesn't know.
         if job.trigger != .manual, let loose = memory.watches[job.key]?.protected { live.tabs.removeAll { loose.contains($0.id) } }
-        guard live.shown else {
+        guard live.shown, readiness.block != .hidden else {
             if byHand { say("Show that window and profile again, and the tabs move.") }
             return
         }
         guard byHand || (live.focused && readiness.block == nil) else { return }
         var ready = live
         ready.tabs.removeAll { readiness.unavailable.contains($0.id) }
-        let whole = plan.fitted(to: live)?.split()
-        guard let going = plan.fitted(to: ready)?.split().now else {
+        func fit(_ space: Space) -> Plan? {
+            job.usesRules ? memory.settings.matcher.fitted(plan, to: space, apart: readiness.separate) : plan.fitted(to: space)
+        }
+        let whole = fit(live)?.split()
+        guard let going = fit(ready)?.split().now else {
             // Tabs that are loading or playing move once they're done. The status says so for as long as it's true.
             if whole?.now != nil { return }
             guard let later = whole?.later else { return discard(job, Self.changed) }
@@ -901,7 +1052,7 @@ public final class Organizer {
             }
             return
         }
-        guard presence().awake, byHand || presence().engaged else { return }
+        guard presence().awake, byHand || presence().engaged, settingsAreCurrent() else { return }
 
         phase = .applying
         drop(job)
@@ -918,7 +1069,8 @@ public final class Organizer {
     private func keep(_ part: Plan, of job: Held, reading: Bool, told: UUID? = nil) {
         // It says nothing about the other tabs of that plan.
         let covered = job.covered.subtracting(job.plan.ids).union(part.ids)
-        held.append(Held(plan: part, trigger: job.trigger, covered: covered, made: job.made, by: job.by, reading: reading, told: told))
+        held.append(Held(plan: part, trigger: job.trigger, covered: covered, made: job.made, by: job.by,
+                         usesRules: job.usesRules, reading: reading, told: told))
         lineUp(part.ids, of: job)
     }
 
@@ -945,7 +1097,7 @@ public final class Organizer {
             return
         }
         let after = movable(raw)
-        guard var record = plan.receipt(after: after, now: sent.when) else {
+        guard var record = plan.receipt(after: after, now: sent.when, updateIcons: sent.job.updateIcons) else {
             if let reason = sent.outdated { discard(sent.job, reason); return }
             // Maybe Ardia was only busy. The same plan can go again without another request.
             if !sent.byHand && sent.job.refusals < 2 {
@@ -964,7 +1116,7 @@ public final class Organizer {
         let complete = count == plan.ids.count
         let grouped = "Grouped \(count) \(count == 1 ? "tab" : "tabs")"
         let message = !complete ? "Grouped \(count) of \(plan.ids.count) tabs. Ardia didn’t confirm the rest."
-            : !plan.iconsConfirmed(after: after, receipt: record) ? grouped + ". Ardia didn’t confirm every group icon."
+            : !plan.iconsConfirmed(after: after, receipt: record, updateIcons: sent.job.updateIcons) ? grouped + ". Ardia didn’t confirm every group icon."
             : grouped
         let entry = Entry(message, when: sent.when, trigger: trigger, moved: count, groups: record.names,
                           changes: plan.changes(in: record), standIn: sent.job.by)
@@ -1001,19 +1153,20 @@ public final class Organizer {
 
     /// Undoes the grouping behind an activity line, or the latest one.
     public func undo(_ entry: UUID? = nil, presence: @MainActor () -> Presence) async {
-        guard canUndo, !busy else { return }
+        guard canUndo, !busy, presence().awake else { return }
+        guard settingsAreCurrent() else { settle(presence()); return }
         busy = true
         phase = .restoring
         reset()
         if let snapshot = try? await read(loudly: true) {
             // Moves that couldn't be checked yet are newer than anything on record.
             if let sent { confirm(sent, in: snapshot, aloud: false) }
-            var earlier: (entry: UUID?, outcome: String)?
-            if let undoing, undoing.shows(in: snapshot) { earlier = (undoing.record.entry, conclude(undoing, in: snapshot)) }
+            let requested = entry ?? memory.undo?.entry
+            let earlier = reconcileUndos(in: snapshot, requesting: requested)
             do {
                 // Someone who didn't get an answer presses the button again, and the first time may have worked.
-                if let earlier, earlier.entry == entry, !memory.undos.contains(where: { $0.entry == entry }) { say(earlier.outcome) }
-                else { say(try await undo(entry, in: snapshot)) }
+                if let earlier, earlier.entry == requested, !memory.undos.contains(where: { $0.entry == requested }) { say(earlier.outcome) }
+                else if presence().awake, !Task.isCancelled { say(try await undo(requested, in: snapshot)) }
             }
             catch { say("Ardia didn’t confirm the undo. Check your sidebar before trying again.") }
             persist()
@@ -1022,15 +1175,31 @@ public final class Organizer {
         settle(presence())
     }
 
+    /// A restart may follow a successful write whose confirmation never arrived.
+    /// Learn what happened from a fresh sidebar without sending the write again.
+    private func reconcileUndos(in workspace: Workspace, requesting entry: UUID? = nil) -> (entry: UUID?, outcome: String)? {
+        var result: (entry: UUID?, outcome: String)?
+        for record in memory.undos where record.valid(at: clock()) {
+            guard let eligible = record.restoring else { continue }
+            let undoing = Undoing(record: record, eligible: eligible)
+            guard undoing.shows(in: workspace) else { continue }
+            let message = conclude(undoing, in: workspace)
+            if result == nil || record.entry == entry { result = (record.entry, message) }
+        }
+        if result != nil { persist() }
+        return result
+    }
+
     /// Returns what came of it.
     private func undo(_ entry: UUID?, in snapshot: Workspace) async throws -> String {
-        guard let record = memory.undos.first(where: { entry == nil || $0.entry == entry }) else {
+        guard let index = memory.undos.firstIndex(where: { (entry == nil || $0.entry == entry) && $0.valid(at: clock()) }) else {
             return "Those tabs have already moved or closed."
         }
+        let record = memory.undos[index]
         // A window that was closed and reopened has a new id, and groups can be dragged from one to another.
         let homes = snapshot.spaces.filter { !record.remaining(in: $0).isEmpty }
         guard !homes.isEmpty else {
-            guard snapshot.spaces.contains(where: { $0.key == record.key }) else {
+            guard record.inClosedWindows(snapshot.spaces).isEmpty else {
                 return "The window with those tabs is closed. Reopen it, then undo again."
             }
             memory.undos.removeAll { $0.isSame(as: record) }
@@ -1041,8 +1210,13 @@ public final class Organizer {
             return homes.contains(where: \.shown) ? "Those tabs are in a pinned, shared or split group now, so Tabfold leaves them alone."
                 : "Show the Ardia window and profile these tabs were in, then undo again."
         }
-        let undoing = Undoing(record: record, eligible: Set(ready.flatMap { record.restorable(in: $0) }))
-        self.undoing = undoing
+        let eligible = Set(ready.flatMap { record.restorable(in: $0) }).union(record.restoring ?? [])
+        let undoing = Undoing(record: record, eligible: eligible)
+        memory.undos[index].restoring = eligible
+        guard persist() else {
+            memory.undos[index].restoring = record.restoring
+            return "Tabfold couldn’t save your undo. Your tabs haven’t moved."
+        }
         // What was to follow this grouping stays where it is as well.
         for job in held where job.told != nil && job.told == record.entry {
             drop(job)
@@ -1055,7 +1229,6 @@ public final class Organizer {
 
     /// Compares the sidebar with what the undo was about. Returns what came of it.
     private func conclude(_ undoing: Undoing, in updated: Workspace) -> String {
-        self.undoing = nil
         let record = undoing.record, eligible = undoing.eligible
         var restored: Set<String> = []
         for space in updated.spaces {
@@ -1068,36 +1241,167 @@ public final class Organizer {
         }
         show(updated.visible(last: lastFocused))
         // What is still in its group: Ardia left it there, its window isn't on show, or someone pinned the group.
-        let remaining = Set(updated.spaces.flatMap { record.remaining(in: $0) })
+        let missing = record.inClosedWindows(updated.spaces)
+        let remaining = Set(updated.spaces.flatMap { record.remaining(in: $0) }).union(missing)
         if let index = memory.undos.firstIndex(where: { $0.isSame(as: record) }) {
             let groups = updated.spaces.flatMap(\.groups)
             for newer in 0..<index { memory.undos[newer].learn(from: record, restored: restored, groups: groups) }
             if remaining.isEmpty { memory.undos.remove(at: index) }
-            else { memory.undos[index].targets = record.targets.filter { remaining.contains($0.key) } }
+            else {
+                let unconfirmed = eligible.intersection(missing)
+                memory.undos[index].targets = record.targets.filter { remaining.contains($0.key) }
+                memory.undos[index].restoring = unconfirmed.isEmpty ? nil : unconfirmed
+            }
         }
         guard !restored.isEmpty else {
-            return remaining.isEmpty ? "The window closed before Tabfold could check the undo."
+            return remaining.isEmpty || !missing.isEmpty ? "The window closed before Tabfold could check the undo."
                 : "Ardia left the tabs where they were. Check your sidebar before trying again."
         }
         let done = "\(restored.count) \(restored.count == 1 ? "tab" : "tabs")"
         guard remaining.isEmpty else {
             let rest = "\(remaining.count) more \(remaining.count == 1 ? "is" : "are") in a"
-            let why = !remaining.isDisjoint(with: eligible) ? "\(remaining.count) didn’t move, so you can undo again."
+            let why = !missing.isEmpty ? "Reopen the other window to finish the undo."
+                : !remaining.isDisjoint(with: eligible) ? "\(remaining.count) didn’t move, so you can undo again."
                 : updated.spaces.contains { !record.restorable(in: $0).isEmpty } ? rest + " window or profile that isn’t showing."
                 : rest + " pinned, shared or split group now and will stay there."
             return "Put \(done) back. \(why)"
         }
         if let index = memory.history.firstIndex(where: { $0.id == record.entry }) { memory.history[index].undone = true }
         else { memory.record(Entry("Put \(done) back", when: clock())) }
+        if let icons = record.addedIcons, updated.spaces.contains(where: { space in
+            space.groups.contains { group in icons[group.id].map { group.icon == .custom($0) } == true }
+        }) { return "Put \(done) back. Ardia kept the group icon." }
         return "Put \(done) back."
     }
 
-    /// Brings a tab to the front in Ardia.
-    public func show(_ tab: String) async -> Bool { (try? await browser.focus(tab)) == true }
+    /// The menu also lists fixed and skipped tabs. Clicking one is a local
+    /// navigation request, separate from search and grouping eligibility.
+    public func show(_ tab: Tab, in key: String, beforeFocus: @MainActor () -> Bool = { true }) async -> Bool {
+        guard !Task.isCancelled, !tab.id.isEmpty, !tab.identity.isEmpty,
+              let shown = space, shown.key == key, Self.page(tab.id, in: shown)?.identity == tab.identity,
+              let snapshot = try? await browser.workspace(), !Task.isCancelled, space?.key == key,
+              let window = snapshot.spaces.first(where: { $0.key == key && $0.shown }),
+              snapshot.spaces.count(where: { $0.window == window.window && $0.shown }) == 1,
+              !TabSearch.ambiguousIDs(in: snapshot).contains(tab.id),
+              let live = Self.page(tab.id, in: movable(window)),
+              live.site == tab.site, live.identity == tab.identity, beforeFocus() else { return false }
+        return (try? await browser.focus(tab.id)) == true
+    }
+
+    private static func page(_ id: String, in space: Space) -> Tab? {
+        if let page = space.tabs.first(where: { $0.id == id }) ?? space.skipped.first(where: { $0.id == id })
+            ?? space.fixed.first(where: { $0.id == id }) { return page }
+        for group in space.groups where group.members.contains(id) {
+            if let page = group.tabs.first(where: { $0.id == id }) { return page }
+        }
+        return nil
+    }
+
+    /// For callers with only an ID, bind it to the displayed page if possible.
+    public func show(_ tab: String) async -> Bool {
+        if let space {
+            guard let page = Self.page(tab, in: space) else { return false }
+            return await show(page, in: space.key)
+        }
+        guard !Task.isCancelled, !tab.isEmpty, let snapshot = try? await browser.workspace(),
+              let current = snapshot.foreground, Self.page(tab, in: current) != nil,
+              !TabSearch.ambiguousIDs(in: snapshot).contains(tab), !Task.isCancelled else { return false }
+        return (try? await browser.focus(tab)) == true
+    }
+
+    /// Refreshing a search or selecting a result never asks a model. A result has to
+    /// be in the same page, regular window and profile on the second read.
+    public func searchIndex() async throws -> TabSearch {
+        try await searchIndex(selecting: nil)
+    }
+
+    private func searchIndex(selecting match: TabSearch.Match?) async throws -> TabSearch {
+        guard let current = space else { throw TabfoldError.problem("Open a regular Ardia window first.") }
+        let version = generation
+        let index = try await TabSearch.load(from: browser, current: current, excluding: memory.settings.excluded, selecting: match)
+        try Task.checkCancellation()
+        guard generation == version, current.key == space?.key else {
+            throw TabfoldError.problem("Ardia couldn’t confirm the tabs in this window.")
+        }
+        return index
+    }
+
+    public func show(_ match: TabSearch.Match, beforeFocus: @MainActor () -> Bool = { true }) async -> Bool {
+        guard let index = try? await searchIndex(selecting: match), let live = index.revalidate(match),
+              !Task.isCancelled, beforeFocus() else { return false }
+        return (try? await browser.focus(live.tab.id)) == true
+    }
+
+    public func updateTimers() {
+        guard !busy else { return }
+        let now = clock()
+        if let date = memory.settings.resumeAt, date <= now, !lost { configure { $0.enabled = true } }
+        if let draft, !(0...600).contains(draft.expires.timeIntervalSince(now)) {
+            self.draft = nil
+            say("The selection expired. Your tabs haven’t moved.")
+        }
+    }
+
+    public func isKeptLoose(_ id: String) -> Bool {
+        guard let space else { return false }
+        return memory.watches[space.key]?.protected.contains(id) == true
+    }
+
+    public func keepLoose(_ tab: Tab, _ keep: Bool) {
+        guard !settingsLocked, !phase.moving, draft == nil, let space,
+              space.tabs.contains(where: { $0.id == tab.id && $0.identity == tab.identity }) else { return }
+        if keep {
+            for job in held(in: space) where job.trigger != .manual && job.plan.ids.contains(tab.id) {
+                discard(job, "You chose to keep a tab loose")
+            }
+        }
+        memory.watches[space.key]?.keepLoose(tab.id, untilAllowed: keep, now: clock())
+        if automaticRun { generation += 1 }
+        persist()
+        if !busy { settle(lastPresence) }
+    }
+
+    public func cancelDraft() {
+        guard !phase.moving else { return }
+        draft = nil
+    }
+
+    public func apply(_ choice: GroupingDraft.Selection, presence: @MainActor () -> Presence) async {
+        guard !busy, let draft, draft.id == choice.draftID, recovered() else { return }
+        busy = true
+        defer { busy = false; settle(presence()) }
+        let version = generation
+        do {
+            guard presence().awake else { throw TabfoldError.problem("Choose the tabs again after waking your Mac.") }
+            let snapshot = try await read(loudly: true)
+            guard let raw = snapshot.spaces.first(where: { $0.key == draft.before.key && $0.shown }) else {
+                throw TabfoldError.problem("That window or profile is no longer showing.")
+            }
+            let state = try await state(of: raw, loudly: true)
+            let live = movable(raw, confirmedBy: state)
+            let plan = try draft.checked(choice, live: live, state: state, now: clock(), rules: memory.settings.matcher)
+            guard generation == version, presence().awake, self.draft?.id == draft.id, !Task.isCancelled,
+                  sent == nil, settingsAreCurrent(), persist() else { throw CancellationError() }
+            self.draft = nil
+            for job in held(in: live) where !job.plan.ids.isDisjoint(with: plan.ids) {
+                discard(job, "You picked another group for these tabs")
+            }
+            let job = Held(plan: plan, trigger: .manual, covered: plan.ids, made: clock(), by: draft.by,
+                           usesRules: draft.usesRules, updateIcons: !draft.picking, line: draft.line)
+            phase = .applying
+            sent = Sent(plan: plan, later: nil, busy: nil, job: job, byHand: true, when: clock())
+            _ = try? await browser.apply(plan.operations(colored: memory.settings.colorsGroups, updateIcons: !draft.picking))
+            let result = try await verify()
+            if let sent { confirm(sent, in: result, aloud: true) }
+        } catch {
+            self.draft = nil
+            say(sent != nil ? Self.unchecked : (error is CancellationError ? "Stopped. Your tabs haven’t moved." : error.localizedDescription))
+        }
+    }
 
     /// The latest grouping that can still be undone.
     public var latest: Outcome? {
-        guard let record = memory.undos.first(where: { $0.entry.map(closed.contains) != true }) else { return nil }
+        guard let record = memory.undos.first(where: { $0.valid(at: clock()) && $0.entry.map(closed.contains) != true }) else { return nil }
         let entry = memory.history.first { $0.id == record.entry }
         let groups = (space?.groups ?? []).filter { group in group.members.contains { record.targets[$0] == group.id } }
         let parts = groups.map { group in

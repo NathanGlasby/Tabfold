@@ -26,15 +26,21 @@ enum Likeness {
     static func words(_ text: String, site: String = "") -> Set<String> {
         let address = Set(site.split(separator: ".").map(String.init))
         return Set(text.lowercased().split { !$0.isLetter && !$0.isNumber }.compactMap { piece -> String? in
-            guard piece.count >= 4, piece.contains(where: \.isLetter) else { return nil }
-            let word = piece.count > 4 && piece.hasSuffix("s") && !piece.hasSuffix("ss") ? String(piece.dropLast()) : String(piece)
+            let length = piece.count
+            guard length >= 4, piece.contains(where: \.isLetter) else { return nil }
+            let word = length > 4 && piece.hasSuffix("s") && !piece.hasSuffix("ss") ? String(piece.dropLast()) : String(piece)
             return filler.contains(word) || address.contains(word) ? nil : word
         })
     }
 
     static func agree(_ one: Set<String>, _ two: Set<String>) -> Bool {
-        let shared = one.intersection(two)
-        return shared.count > 1 || shared.contains { $0.count > 4 }
+        let (small, large) = one.count < two.count ? (one, two) : (two, one)
+        var found = false
+        for word in small where large.contains(word) {
+            if found || word.count > 4 { return true }
+            found = true
+        }
+        return false
     }
 
     static func sameSite(_ one: String, _ two: String) -> Bool {
@@ -47,19 +53,27 @@ enum Likeness {
 extension Space {
     /// True when one of the waiting tabs resembles another loose tab or an existing group.
     func hasLikelyMatch(for fresh: Set<String>, among candidates: [Tab]) -> Bool {
-        let known = candidates.map { (tab: $0, words: Likeness.words($0.title, site: $0.site)) }
-        let targets = destinations.map { group in
-            (name: Likeness.words(group.name),
-             tabs: group.tabs.map { (site: $0.site, words: Likeness.words($0.title, site: $0.site)) })
+        // A single new tab can match the first loose one. Read the rest of the titles only as needed.
+        let waiting = candidates.filter { fresh.contains($0.id) }.map {
+            (tab: $0, words: Likeness.words($0.title, site: $0.site))
         }
-        return known.contains { item in
-            guard fresh.contains(item.tab.id) else { return false }
-            return known.contains {
-                $0.tab.id != item.tab.id && (Likeness.sameSite($0.tab.site, item.tab.site) || Likeness.agree($0.words, item.words))
-            } || targets.contains { group in
-                !group.name.isDisjoint(with: item.words) || group.tabs.contains {
-                    Likeness.sameSite($0.site, item.tab.site) || Likeness.agree($0.words, item.words)
-                }
+        guard !waiting.isEmpty else { return false }
+        func resembles(_ tab: Tab, loose: Bool) -> Bool {
+            if waiting.contains(where: {
+                (!loose || tab.id != $0.tab.id) && Likeness.sameSite(tab.site, $0.tab.site)
+            }) { return true }
+            let words = Likeness.words(tab.title, site: tab.site)
+            return waiting.contains { (!loose || tab.id != $0.tab.id) && Likeness.agree(words, $0.words) }
+        }
+        if candidates.contains(where: { resembles($0, loose: true) }) { return true }
+        // A model can't put the new tab in a group outside this request.
+        // Matching local rules have their own trigger and can use the whole sidebar.
+        return destinations.prefix(Review.destinationLimit).contains { group in
+            let name = Likeness.words(group.name)
+            if waiting.contains(where: { !name.isDisjoint(with: $0.words) }) { return true }
+            return group.tabs.contains {
+                // Excluded pages are still listed in the menu, but can't bring a review forward.
+                !$0.site.isEmpty && resembles($0, loose: false)
             }
         }
     }

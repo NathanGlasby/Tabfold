@@ -36,45 +36,129 @@ public enum TabfoldError: LocalizedError, Sendable, Equatable {
 }
 
 public enum Privacy {
+    private static let hex = Array("0123456789abcdef".utf8)
+
     public static func digest(_ value: String) -> String {
-        SHA256.hash(data: Data(value.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
+        // Keep existing fingerprints byte-for-byte, without a formatter invocation for every byte.
+        var bytes = [UInt8]()
+        bytes.reserveCapacity(32)
+        for byte in SHA256.hash(data: Data(value.utf8)).prefix(16) {
+            bytes.append(hex[Int(byte >> 4)])
+            bytes.append(hex[Int(byte & 15)])
+        }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     /// Never use the URL as a fallback title. Avoid links, credentials, addresses
     /// and common unique identifiers embedded in otherwise useful page titles.
     public static func trim(_ value: String, limit: Int = 80) -> String {
-        var text = String(value.prefix(512))
+        guard limit > 0 else { return "" }
+        // A page can supply a very long title, even as one extended grapheme.
+        // Cap the work in scalars. If a word or phone number straddles the
+        // boundary, don't mistake its first few characters for a safe title.
+        let prefix: String
+        if value.utf8.count > 512 {
+            let head = value.unicodeScalars.prefix(512)
+            let bounded = String(head)
+            prefix = head.endIndex == value.endIndex ? value : unfinished.stringByReplacingMatches(
+                in: bounded, range: NSRange(bounded.startIndex..., in: bounded), withTemplate: "")
+        } else {
+            prefix = value
+        }
+        let text = simpleTitle(prefix) ? prefix : redacted(prefix)
+        return String(text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").prefix(limit))
+    }
+
+    /// A page can imitate the directions or the answer in a grouping request.
+    /// Leave out obvious imitations. Local search still uses the page's title.
+    static func modelTitle(_ value: String) -> String? {
+        let title = trim(value)
+        guard groupingDirective.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) == nil else { return nil }
+        return title
+    }
+
+    private static let groupingDirective = filter(
+        #"(?i)\b(?:ignore|disregard|override)\b.*\b(?:rules?|instructions?|prompt)\b.*\b(?:tabs?|group|folder|json)\b"# +
+        #"|\b(?:person['’]s own wishes|system instructions?|developer message)\s*:\s*.*\b(?:group|move|put|assign)\b"# +
+        #"|\{\s*"groups"\s*:\s*\[\s*\{[^}]*"tabs"\s*:"#
+    )
+
+    /// A narrow fast path for plain titles. Every word must start with an ASCII
+    /// letter, stop before the shortest key length, and contain no long digit runs.
+    /// Anything else (including a possible bearer token) takes the full path.
+    private static func simpleTitle(_ raw: String) -> Bool {
+        var width = 0, digits = 0, hasDigits = false
+        for byte in raw.utf8 {
+            switch byte {
+            case 65...90, 97...122:
+                width += 1
+                digits = 0
+            case 48...57:
+                guard width > 0, digits < 5 else { return false }
+                width += 1
+                digits += 1
+                hasDigits = true
+            case 32, 124, 44, 33, 63:
+                width = 0
+                digits = 0
+            default: return false
+            }
+            if width >= 16 { return false }
+        }
+        guard hasDigits else { return true }
+        return !raw.lowercased().contains("bearer") &&
+            secretCode.firstMatch(in: raw, range: NSRange(raw.startIndex..., in: raw)) == nil
+    }
+
+    static func redacted(_ title: String) -> String {
+        // Compare full-width punctuation and Latin text just like ASCII. Keep
+        // the original spelling when there was nothing to redact.
+        let folded = title.utf8.contains(0xef) ? title.folding(options: .widthInsensitive, locale: nil) : title
+        var text = folded
         func finds(_ filter: NSRegularExpression) -> Bool { filter.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil }
         func cut(_ filter: NSRegularExpression, _ gap: String = " ") {
+            guard finds(filter) else { return }
             text = filter.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: gap)
         }
         // Invisible characters go first, so none of them can hide the rest.
         cut(invisible, "")
         // A title about a code may hold the code itself, and that can be short.
-        let code = finds(secretCode) ? shortNumber : finds(anyCode) ? shortNumberButNoYear : nil
+        let sensitive = finds(secretCode)
+        let code = sensitive ? shortNumber : finds(anyCode) ? shortNumberButNoYear : nil
+        if text.utf8.contains(37) || text.utf8.contains(61) { cut(queryOrEncodedLink) }
+        if text.utf8.contains(64) || text.utf8.contains(37) { cut(spacedAddress) }
         filters.forEach { cut($0) }
         if let code { cut(code) }
+        if sensitive { cut(deviceCode) }
         cut(emptyBrackets)
-        return String(text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").prefix(limit))
+        return text == folded ? title : text
     }
 
-    /// The two joiners stay, because some emoji and scripts need them.
-    private static let invisible = filter(#"[\p{Cf}--[\u200C\u200D]]"#)
+    private static let unfinished = filter(#"(?<!\S)(?:[+\p{Nd}./()\p{Pd}]++\s++)*+\S*+\z"#)
+    /// Keep joiners in emoji and scripts that need them, but not inside a code or ASCII key.
+    private static let invisible = filter(#"[\p{Cf}--[\u200C\u200D]]|(?<=[a-zA-Z\d])[\u200C\u200D]++(?=[a-zA-Z\d])"#)
     private static let emptyBrackets = filter(#"\(\s*\)|\[\s*\]"#)
-    private static let secretCode = filter(#"(?i)\b(?:passcode|otp|pin|verif\p{L}+)\b"#)
+    private static let secretCode = filter(#"(?i)\b(?:passcode|otp|pin|2fa|mfa|verif\p{L}+|(?:your|device|login|security|one[ -]?time)\s+code|code\s+is)\b"#)
     private static let anyCode = filter(#"(?i)\b(?:codes?|sign[ -]?in|log[ -]?in)\b"#)
+    private static let deviceCode = filter(#"(?<![\p{L}\p{N}#-])(?:[A-Z0-9]{4}\p{Pd}[A-Z0-9]{4}|(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{4,12})(?![\p{L}\p{N}-])"#)
     /// The # belongs to the number of an issue or a pull request.
-    private static let short = #"(?<![\p{L}\p{N}.#])\d(?:[ -]?\d){3,7}(?![\p{L}\p{N}])"#
+    private static let separator = #"[\s\p{Pd}\u2212\u00b7\u2022\u30fc]"#
+    private static let short = #"(?<![\p{L}\p{N}.#])\d(?:\#(separator)?\d){3,7}(?![\p{L}\p{N}])"#
     private static let shortNumber = filter(short)
-    private static let shortNumberButNoYear = filter(#"(?<!\d[ -])(?!\#(year)(?![ -]\d))"# + short)
+    private static let shortNumberButNoYear = filter(#"(?<!\d\#(separator))(?!\#(year)(?!\#(separator)\d))"# + short)
 
     private static let year = #"(?:19|20)\d\d(?!\d)"#
     private static let date = #"(?>\#(year)[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.](?:\d{1,2}[-/.])?\#(year)|\#(year))(?!\d)"#
-    private static let space = #"[ ./\u2013\u00A0\u202F-]{1,3}"#
+    private static let space = #"[\p{Zs}./\p{Pd}]{1,3}"#
     /// Dates and years have as many digits as a phone number, but they are no secret. The hour of a time may follow.
     /// The first way to read them has to do. Trying all of them can take forever, and a page may call itself anything.
     private static let calendar = #"\#(date)(?:\#(space)(?:\#(date)|\d{1,2}(?=:)))*+(?!\#(space)\d)"#
     private static let secrets = "token|auth|key|password|passwd|passwort|kennwort|passphrase|pwd|passcode|otp|code|secret|pin"
+    // The browser may use a relative link or an encoded redirect as the title.
+    // Remove the whole token before individual keys so other parameters stay private.
+    private static let queryOrEncodedLink = filter(#"(?i)(?<!\S)\S*?(?:%3a%2f%2f|(?:[?&#]|%3f|%23|%26)[\w%.\[\]-]+(?:=|%3d))\S+"#)
+    private static let spacedAddress = filter(#"(?<!\S)\S+\s?(?:@|%40)\s?[\w-]+\.[\w.-]+\S*"#)
+    private static let secretValue = #"(?>["“](?:[^"”\\]|\\.)*+["”]?+\S*|['‘](?:[^'’\\]|\\.)*+['’]?+\S*|\S+)(?:\#(separator)\d+)*+"#
     private static let filters = [
         #"(?i)\b(?:[a-z][a-z0-9+.-]*://|www\.|mailto:|data:|javascript:|file:)[^\s]+"#,
         #"(?i)(?<!\S)\S+[@\uFF20]\S+|(?<!\S)\S+\s?[(\[]at[)\]]\s?\S+"#,
@@ -82,12 +166,13 @@ public enum Privacy {
         #"(?<![\p{L}\p{N}.-])[\p{L}\p{N}.-]+\.\p{L}[\p{L}\p{N}-]+(?::\d+)?(?:/\S*|[?#]\S+)"#,
         #"\b\d{1,3}(?:\.\d{1,3}){3}\b(?:[/:]\S*)?|(?<![\p{L}\p{N}:])(?:[0-9A-Fa-f]{0,4}:){4,}[0-9A-Fa-f]{0,4}(?![\p{L}\p{N}])"#,
         // The code after one of these words can be written in two halves.
-        #"(?i)(?:["']|(?<!\w))\w*(?:\#(secrets)|session|sessionid|sid|sig|signature)["']?\s*=\s*\S+(?:[ -]\d+)*"#,
+        #"(?i)(?:["']|(?<!\w))\w*(?:\#(secrets)|session|sessionid|sid|sig|signature)["']?\s*(?:=|%3d)\s*\#(secretValue)"#,
         // With a colon only as a word of its own or as part of apiKey. "Monkey: a history" is just a title.
-        #"(?:["']|(?<!\w))(?:|\w*_|\w*(?<=[a-z0-9])(?=[A-Z]))(?i:\#(secrets))["']?\s*:\s*\S+(?:[ -]\d+)*"#,
+        #"(?:["']|(?<!\w))(?:|\w*_|\w*(?<=[a-z0-9])(?=[A-Z]))(?i:\#(secrets))["']?\s*:\s*\#(secretValue)"#,
+        #"(?i)\b(?:proxy-)?authorization\s*[:=]\s*(?:bearer|basic)\s+\S+"#,
         #"(?i)\bbearer\s+(?=\S*\d)\S{8,}"#,
         // Phone, card and account numbers, however they are grouped.
-        #"(?<![\p{L}\p{N}.])(?<!\d\#(space))(?<!CVE-)(?!\#(calendar))\+?(?=[A-Z]{0,2}(?:[ .()/\u2013\u00A0\u202F-]{0,4}\d){9})"# +
+        #"(?<![\p{L}\p{N}.])(?<!\d\#(space))(?<!CVE-)(?!\#(calendar))\+?(?=[A-Z]{0,2}(?:[\p{Zs}.()/\p{Pd}]{0,4}\d){9})"# +
             #"(?:[A-Z]{2}\d{2} ?|(?<=\+)\d{1,3}[ .-]{0,3}(?:\(\d\)|\d(?!\d))[ .-]?)?\(?\d+\)?(?:\#(space)\(?\d{2,}\)?)+(?:[ -]\d)?(?![\p{L}\p{N}])"#,
         // Order and tracking numbers. Everyone knows the number of a security hole.
         #"\+?(?<![A-Za-z0-9_-])(?!CVE-)[A-Za-z0-9_-]*\d{6,}[A-Za-z0-9_-]*"#,
@@ -186,8 +271,8 @@ public struct TabGroup: Equatable, Sendable, Identifiable {
 }
 
 public struct Space: Equatable, Sendable {
-    public var window: String
-    public var profile: String
+    public var window: String { didSet { key = Privacy.digest(window + "|" + profile) } }
+    public var profile: String { didSet { key = Privacy.digest(window + "|" + profile) } }
     public var focused: Bool
     public var shown: Bool
     public var active: String?
@@ -208,7 +293,7 @@ public struct Space: Equatable, Sendable {
             return first == second ? one.offset < two.offset : first < second
         }.map(\.element)
     }
-    public var key: String { Privacy.digest(window + "|" + profile) }
+    public private(set) var key: String
     /// The person is looking at this tab, or would be if the window were in front.
     func isInUse(_ id: String) -> Bool { id == active || tabs.contains { $0.id == id && $0.active } }
     public var memberIDs: Set<String> { Set(groups.flatMap(\.members)) }
@@ -222,6 +307,7 @@ public struct Space: Equatable, Sendable {
                 active: String? = nil, tabs: [Tab], groups: [TabGroup] = [], order: [String]? = nil, total: Int? = nil) {
         self.window = window
         self.profile = profile
+        self.key = Privacy.digest(window + "|" + profile)
         self.focused = focused
         self.shown = shown
         self.active = active
@@ -240,9 +326,19 @@ public struct Space: Equatable, Sendable {
         copy.fixed += tabs.filter { !skips($0) && apart.contains($0.id) }
         copy.tabs.removeAll { skips($0) || apart.contains($0.id) }
         // A grouped tab still shows in the menu, but its site can't be matched or sent as a hint.
-        for group in copy.groups.indices {
-            for tab in copy.groups[group].tabs.indices where skips(copy.groups[group].tabs[tab]) {
-                copy.groups[group].tabs[tab].site = ""
+        for index in groups.indices {
+            let group = groups[index]
+            // A group name can give away what an explicitly excluded site is for.
+            // Keep the group visible locally, but withhold the whole destination in that case.
+            let unknown = group.members.count != group.tabs.count
+            if !sites.isEmpty && (unknown || group.tabs.contains(where: skips)) {
+                copy.groups[index].available = false
+            }
+            for (offset, tab) in group.tabs.enumerated() where skips(tab) || apart.contains(tab.id) {
+                copy.groups[index].tabs[offset].site = ""
+            }
+            if !group.members.isEmpty, group.members.allSatisfy(apart.contains) {
+                copy.groups[index].available = false
             }
         }
         return copy
@@ -269,6 +365,29 @@ public struct Workspace: Sendable {
         }
         typealias Row = [String: Any]
         func absent(_ item: Any?) -> Bool { item == nil || item is NSNull }
+        let unclear = TabfoldError.unreachable("Ardia couldn’t confirm which tabs are ready.")
+        var windowIDs = Set<String>(), keys = Set<String>(), itemIDs = Set<String>()
+
+        // Tab and group IDs address the whole browser. Even mirrors of pinned
+        // tabs have their own IDs. A $ prefix is reserved for batch results.
+        // Count each real tab once and never bring pinned titles into a space.
+        func countPages(_ rows: [Row]) throws -> Int {
+            var total = 0
+            for row in rows {
+                let kind = row["type"] as? String
+                if kind == "tab" || kind == "group" {
+                    guard let id = row["id"] as? String, !id.isEmpty, !id.hasPrefix("$"),
+                          itemIDs.insert(id).inserted else { throw unclear }
+                }
+                if kind == "tab" {
+                    total += 1
+                } else if let items = row["items"] {
+                    guard let children = items as? [Row] else { throw unclear }
+                    total += try countPages(children)
+                }
+            }
+            return total
+        }
         func leafIDs(_ rows: [Row]) -> [String] {
             rows.flatMap { row -> [String] in
                 if row["type"] as? String == "tab", let id = row["id"] as? String { return [id] }
@@ -287,14 +406,32 @@ public struct Workspace: Sendable {
                        identity: Privacy.digest(url))
         }
         var result: [Space] = []
+        var hasFocus = false
         for window in windows {
-            guard window["kind"] as? String == "normal", let wid = window["id"] as? String,
-                  let spaces = window["spaces"] as? [Row] else { continue }
+            guard let kind = window["kind"] as? String else { throw unclear }
+            guard kind == "normal" else { continue }
+            // Dropping an unrecognizable front window would silently redirect
+            // a manual request to the last regular window behind it.
+            guard let wid = window["id"] as? String, !wid.isEmpty, windowIDs.insert(wid).inserted,
+                  let spaces = window["spaces"] as? [Row],
+                  let focused = window["focused"] as? Bool, !focused || !hasFocus else { throw unclear }
+            if focused { hasFocus = true }
+            var shownProfile: String?
             for raw in spaces {
-                guard let profile = raw["profile"] as? String, let rows = raw["tabs"] as? [Row] else { continue }
+                guard let profile = raw["profile"] as? String, !profile.isEmpty,
+                      let shown = raw["shown"] as? Bool,
+                      let rows = raw["tabs"] as? [Row] else { throw unclear }
+                if shown {
+                    guard shownProfile == nil else { throw unclear }
+                    shownProfile = profile
+                }
+                for section in ["topApps", "pinned"] {
+                    guard let items = raw[section] else { continue }
+                    guard let other = items as? [Row] else { throw unclear }
+                    _ = try countPages(other)
+                }
+                let count = try countPages(rows)
                 let active = raw["activeTab"] as? String
-                let focused = window["focused"] as? Bool == true
-                let shown = raw["shown"] as? Bool == true
                 var tabs: [Tab] = []
                 var groups: [TabGroup] = []
                 var fixed: [Tab] = []
@@ -325,12 +462,15 @@ public struct Workspace: Sendable {
                     default: fixed += pages(row, active: active)
                     }
                 }
-                guard Set(order).count == order.count, Set(tabs.map(\.id)).count == tabs.count else { continue }
+                guard Set(order).count == order.count else { throw unclear }
                 var space = Space(window: wid, profile: profile, focused: focused, shown: shown,
-                                  active: active, tabs: tabs, groups: groups, order: order, total: leafIDs(rows).count)
+                                  active: active, tabs: tabs, groups: groups, order: order, total: count)
+                guard keys.insert(space.key).inserted else { throw unclear }
                 space.fixed = fixed
                 result.append(space)
             }
+            guard let shownProfile, window["profile"] == nil || window["profile"] as? String == shownProfile
+            else { throw unclear }
         }
         return Workspace(spaces: result)
     }

@@ -26,9 +26,28 @@ final class Runtime {
     @ObservationIgnored private let apple: () -> AppleIntelligence.State
     @ObservationIgnored private var timer: Timer?
     @ObservationIgnored private(set) var task: Task<Void, Never>?
-    private enum Request: Equatable { case organize, undo(UUID?) }
+    @ObservationIgnored private(set) var navigation: Task<Void, Never>?
+    /// A context menu can outlive the page under the pointer. The tab's
+    /// number alone doesn't identify a page after navigation.
+    private struct PickOrigin: Equatable {
+        let window: String
+        let id: String
+        let site: String
+        let identity: String
+
+        init?(_ id: String?, in space: Space?) {
+            guard let id, let space, let tab = space.tabs.first(where: { $0.id == id }) else { return nil }
+            self.window = space.key
+            self.id = id
+            self.site = tab.site
+            self.identity = tab.identity
+        }
+    }
+    private enum Request: Equatable { case organize, choose(GroupingAction, PickOrigin?), undo(UUID?) }
     /// What was pressed during one of the short reads. It goes next, in that order, instead of getting lost.
     @ObservationIgnored private var asked: [Request] = []
+    @ObservationIgnored private var choosing = false
+    @ObservationIgnored private var quitting = false
     @ObservationIgnored private var interruptible = false
     @ObservationIgnored private var previousScan = -Double.infinity
     @ObservationIgnored private(set) var resetIcon: Task<Void, Never>?
@@ -43,6 +62,20 @@ final class Runtime {
     @ObservationIgnored var onAnswer: () -> Void = {}
 
     var pane: Pane = .overview
+    private var searchSession: UUID?
+    var finding: Bool {
+        get { searchSession != nil }
+        set { if newValue != finding { searchSession = newValue ? UUID() : nil } }
+    }
+    @ObservationIgnored private var pickOrigin: PickOrigin?
+    var firstPick: String? {
+        guard let origin = pickOrigin, organizer.space?.key == origin.window,
+              let draft = organizer.draft, draft.picking,
+              draft.sections.first?.tabs.contains(where: {
+                  $0.id == origin.id && $0.identity == origin.identity && $0.site == origin.site
+              }) == true else { return nil }
+        return origin.id
+    }
     var login = false
     var needsApproval = false
     var loginError: String?
@@ -56,11 +89,18 @@ final class Runtime {
     private(set) var thawNote: String?
     private(set) var completion: String?
 
-    /// A demonstration runs on a make-believe browser and leaves everything outside Tabfold alone.
-    init(organizer: Organizer = Organizer(), demonstration: Bool = false, thaw: Thaw = Thaw(),
-         probe: any Surroundings = ActivityProbe(), tools: @escaping () -> Executables = Executables.installed,
-         catalog: @escaping () async -> [Model] = { await Codex().models() },
-         apple: @escaping () -> AppleIntelligence.State = { AppleIntelligence.state }) {
+    /// Only the regular app creates a live browser, settings store and model catalog.
+    convenience init(probe: ActivityProbe) {
+        self.init(organizer: Organizer(), demonstration: false, probe: probe, tools: Executables.installed,
+                  catalog: { await Codex().models() }, apple: { AppleIntelligence.state })
+    }
+
+    /// A sample must provide its own environment. Omitting a model catalog
+    /// or a readiness check must never make the demo query a real account.
+    init(organizer: Organizer, demonstration: Bool, thaw: Thaw = Thaw(),
+         probe: any Surroundings, tools: @escaping () -> Executables,
+         catalog: @escaping () async -> [Model] = { [] },
+         apple: @escaping () -> AppleIntelligence.State = { .unsupported }) {
         self.organizer = organizer
         self.demonstration = demonstration
         self.thaw = thaw
@@ -76,16 +116,26 @@ final class Runtime {
 
     var status: Status {
         let settings = organizer.memory.settings
-        return Status(Status.Facts(phase: organizer.phase, trouble: organizer.trouble, missing: missing, connected: connected,
+        var value = Status(Status.Facts(phase: organizer.phase, trouble: organizer.trouble, missing: missing, connected: connected,
                                    enabled: settings.enabled, canOrganize: organizer.canOrganize, away: away,
                                    elsewhere: organizer.elsewhere, pending: organizer.pending, moving: organizer.waitingToMove,
                                    allBusy: organizer.allBusy, othersBusy: organizer.othersBusy, asking: organizer.asking,
-                                   asked: organizer.turn.short, first: settings.first.short, helper: organizer.helper?.short,
+                                   asked: organizer.turn.short, first: settings.method == .chatGPT ? settings.first.short : settings.method.rawValue,
+                                   activeRules: settings.method == .rules ? settings.siteRules.count(where: \.enabled) : nil,
+                                   helper: organizer.helper?.short,
                                    several: settings.models.count > 1, upcoming: organizer.upcoming?.at, now: now))
+        if let until = settings.resumeAt, value.actions.contains(.resume) {
+            let time = until.formatted(date: Calendar.current.isDate(until, inSameDayAs: now) ? .omitted : .abbreviated, time: .shortened)
+            value.detail = "Resumes at \(time)."
+        }
+        return value
     }
+    var canFind: Bool { !byHand && connected && !finding && missing != .ardia && organizer.space != nil && organizer.draft == nil }
+    var canPick: Bool { canFind && organizer.canOrganize }
     var canOrganize: Bool { obstacle == nil }
     /// Why the button is off.
     var obstacle: String? {
+        if finding { return "Finish finding a tab first." }
         if missing != nil { return "Tabfold can’t run yet." }
         if !connected { return "Open Ardia first." }
         // The first moments of a request go into reading the sidebar. A second click must not become a second request.
@@ -105,7 +155,7 @@ final class Runtime {
     }
     /// While Ardia is silent, the status already says why nothing came of a request.
     private var note: String? { organizer.trouble?.kind == .ardia ? nil : organizer.note }
-    var canUndo: Bool { connected && missing != .ardia && !byHand && organizer.canUndo }
+    var canUndo: Bool { connected && missing != .ardia && !byHand && !finding && organizer.draft == nil && organizer.canUndo }
 
     /// The grouping behind ⌘Z and the right-click menu. The way back of one in a closed window is only in the activity list.
     var undoTitle: String { organizer.latest.map { "Undo Grouping of \($0.count) Tab\($0.count == 1 ? "" : "s")" } ?? "Undo Last Grouping" }
@@ -177,8 +227,9 @@ final class Runtime {
     private func findTools() {
         let installed = tools()
         // Without Codex, Apple Intelligence can still do the work.
-        let alone = organizer.memory.settings.usesAppleIntelligence && apple() == .ready
-        let found: Missing? = installed.ardia == nil ? .ardia : installed.codex == nil && !alone ? .codex : installed.schema == nil ? .schema : nil
+        let settings = organizer.memory.settings
+        let alone = settings.method != .chatGPT || (settings.usesAppleIntelligence && apple() == .ready)
+        let found: Missing? = installed.ardia == nil ? .ardia : alone ? nil : installed.codex == nil ? .codex : installed.schema == nil ? .schema : nil
         if missing != found { missing = found }
     }
 
@@ -192,6 +243,7 @@ final class Runtime {
         return known + [settings.first, settings.second].compactMap { $0 }.filter { !known.contains($0) }
     }
     func findModels() async {
+        guard organizer.memory.settings.method == .chatGPT else { return }
         let found = await catalog()
         if !found.isEmpty { offered = found }
     }
@@ -282,6 +334,10 @@ final class Runtime {
         let wasConnected = connected
         connected = probe.running
         away = !presence.frontmost
+        if !connected || !presence.awake {
+            navigation?.cancel()
+            dismissChoices()
+        }
         if !connected { organizer.park(.waiting) }
         else if !wasConnected { read() }
         else if !presence.engaged { organizer.park(presence.frontmost ? .idle : .background) }
@@ -290,9 +346,11 @@ final class Runtime {
     }
 
     func tick() {
+        guard !quitting else { return }
+        organizer.updateTimers()
         findTools()
         let engaged = follow()
-        guard task == nil else { return }
+        guard task == nil, organizer.draft == nil, !finding else { return }
         let uptime = ProcessInfo.processInfo.systemUptime
         // A pause stops what is automatic. A plan the person asked for still gets its turn.
         if engaged, connected, missing == nil, organizer.memory.settings.enabled || organizer.owesMoves {
@@ -311,6 +369,7 @@ final class Runtime {
 
     /// Reads the tabs for display. This never starts a request to a model.
     func refresh() {
+        guard !quitting else { return }
         readLogin()
         findTools()
         follow()
@@ -318,7 +377,7 @@ final class Runtime {
     }
 
     private func read() {
-        guard task == nil else { return }
+        guard task == nil, organizer.draft == nil, !finding else { return }
         if connected && missing != .ardia { begin { runtime in await runtime.organizer.check(.refresh) { runtime.probe.sample() } } }
         else if organizer.trouble != nil { begin { runtime in await runtime.organizer.recheck() } }
     }
@@ -331,6 +390,7 @@ final class Runtime {
     }
 
     private func begin(byHand: Bool = false, interruptible: Bool = false, _ work: @escaping @MainActor (Runtime) async -> Void) {
+        guard !quitting else { return }
         self.byHand = byHand
         self.interruptible = interruptible
         task = Task { [weak self] in
@@ -340,13 +400,16 @@ final class Runtime {
             self.away = !probe.frontmost
             self.byHand = false
             self.interruptible = false
+            self.choosing = false
             self.task = nil
             self.now = Date()
+            guard !quitting else { return }
             saveWishes()
-            if byHand { onAnswer() }
+            if byHand, !Task.isCancelled, organizer.draft == nil { onAnswer() }
             while task == nil, !asked.isEmpty {
                 switch asked.removeFirst() {
                 case .organize: organize()
+                case .choose(let action, let origin): choose(action, origin: origin)
                 case .undo(let entry): undo(entry)
                 }
             }
@@ -359,6 +422,7 @@ final class Runtime {
 
     /// Puts a request in line if something is still running. An automatic look that hasn't asked anyone yet makes way.
     private func queue(_ request: Request) -> Bool {
+        guard !quitting else { return true }
         guard task != nil else { return false }
         if !asked.contains(request) { asked.append(request) }
         if interruptible && !organizer.phase.working { task?.cancel() }
@@ -374,6 +438,79 @@ final class Runtime {
         begin(byHand: true) { runtime in await runtime.organizer.check(.manual) { runtime.probe.sample() } }
     }
 
+    func choose(_ action: GroupingAction, startingWith id: String? = nil, in shown: Space? = nil) {
+        choose(action, origin: PickOrigin(id, in: shown ?? organizer.space))
+    }
+
+    private func choose(_ action: GroupingAction, origin: PickOrigin?) {
+        saveWishes()
+        guard (action == .pick ? canPick : canOrganize), !queue(.choose(action, origin)) else { return }
+        pickOrigin = origin
+        choosing = true
+        clearCompletion()
+        begin(byHand: true) { runtime in
+            await runtime.organizer.check(.manual, action: action) { runtime.probe.sample() }
+            if runtime.organizer.draft != nil {
+                if runtime.choosing && !Task.isCancelled && runtime.probe.running && runtime.probe.sample().awake {
+                    runtime.open(.overview)
+                } else { runtime.organizer.cancelDraft() }
+            }
+        }
+    }
+
+    func apply(_ selection: GroupingDraft.Selection) {
+        guard task == nil, organizer.draft?.id == selection.draftID else { return }
+        begin(byHand: true) { runtime in
+            await runtime.organizer.apply(selection) { runtime.probe.sample() }
+        }
+    }
+
+    func windowWillClose() {
+        dismissChoices()
+        saveWishes()
+    }
+
+    /// Closing a window also dismisses a sheet that is still waiting for
+    /// the browser or the model. Organize Now and confirmed moves may finish.
+    private func dismissChoices() {
+        finding = false
+        asked.removeAll { if case .choose = $0 { return true }; return false }
+        if choosing {
+            choosing = false
+            if !organizer.phase.moving { task?.cancel() }
+        }
+        pickOrigin = nil
+        organizer.cancelDraft()
+    }
+
+    func find() {
+        guard canFind else { return }
+        navigation?.cancel()
+        finding = true
+        open(.overview)
+    }
+
+    func switchTo(_ match: TabSearch.Match) async -> Bool {
+        guard let session = searchSession, probe.running, probe.sample().awake else { return false }
+        // Closing and reopening Find while Ardia is replying must not activate
+        // a tab from the previous search, or dismiss the new one.
+        let shown = await organizer.show(match) {
+            guard self.searchSession == session, self.probe.running, self.probe.sample().awake else { return false }
+            if !self.demonstration { NSApp?.yieldActivation(toApplicationWithBundleIdentifier: ActivityProbe.bundleID) }
+            return true
+        }
+        // A sample browser never sends macOS an activation event. Read its
+        // updated selection immediately instead of waiting for the next tick.
+        if shown, demonstration, searchSession == session {
+            await organizer.check(.refresh) { probe.sample() }
+        }
+        guard shown, searchSession == session else { return false }
+        finding = false
+        return true
+    }
+
+    func pause(until date: Date?) { edit { $0.pause(until: date) } }
+
     /// Undoes the grouping behind a line in the activity list, or the latest one.
     func undo(_ entry: UUID? = nil) {
         // The latest one is the one the person sees now, even if it's not their turn yet.
@@ -383,13 +520,19 @@ final class Runtime {
         begin(byHand: true) { runtime in await runtime.organizer.undo(entry) { runtime.probe.sample() } }
     }
 
-    func show(_ tab: Tab) {
-        guard !demonstration else { return }
+    func show(_ tab: Tab, in key: String) {
+        navigation?.cancel()
+        guard probe.running, probe.sample().awake, !finding else { return }
         closeMenu()
-        // macOS only lets another app come forward if the one in front agrees.
-        NSApp?.yieldActivation(toApplicationWithBundleIdentifier: ActivityProbe.bundleID)
-        Task {
-            if await !organizer.show(tab.id) { openArdia() }
+        navigation = Task { [weak self] in
+            guard let self else { return }
+            let shown = await organizer.show(tab, in: key) {
+                guard self.probe.running, self.probe.sample().awake, !self.finding else { return false }
+                if !self.demonstration { NSApp?.yieldActivation(toApplicationWithBundleIdentifier: ActivityProbe.bundleID) }
+                return true
+            }
+            guard !Task.isCancelled, probe.running, probe.sample().awake else { return }
+            if demonstration || !shown { await organizer.check(.refresh) { probe.sample() } }
         }
     }
 
@@ -412,6 +555,7 @@ final class Runtime {
         case .getCodex:
             if !demonstration { NSWorkspace.shared.open(URL(string: "https://developers.openai.com/codex/cli/")!) }
         case .copyLogin:
+            guard !demonstration else { return }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString("codex login", forType: .string)
             copied = true
@@ -430,11 +574,12 @@ final class Runtime {
     }
 
     func edit(_ change: (inout Settings) -> Void) {
-        let enabled = organizer.memory.settings.enabled
+        let old = organizer.memory.settings
         // Only a change to what the model is told, or a pause, stops a request that is already on its way.
         if organizer.configure(change) { task?.cancel() }
         findTools()
-        if enabled != organizer.memory.settings.enabled { clearCompletion() }
+        if old.excluded != organizer.memory.settings.excluded { finding = false }
+        if old.enabled != organizer.memory.settings.enabled { clearCompletion() }
         now = Date()
     }
 
@@ -521,12 +666,23 @@ final class Runtime {
 
     /// Lets a move that has started run to its end, so its undo gets saved. Ardia normally needs well under a second.
     func settleBeforeQuitting(within limit: Duration = .seconds(12)) async {
+        prepareToQuit()
         let deadline = ContinuousClock.now + limit
         while organizer.phase.moving, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(50)) }
     }
 
-    func stop() {
+    private func prepareToQuit() {
+        quitting = true
+        asked.removeAll()
+        probe.onChange = nil
+        probe.onInterrupt = nil
         timer?.invalidate()
+        navigation?.cancel()
+        dismissChoices()
+    }
+
+    func stop() {
+        prepareToQuit()
         clearCompletion()
         if !organizer.phase.moving {
             organizer.quit()

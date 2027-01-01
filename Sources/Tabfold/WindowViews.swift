@@ -30,10 +30,11 @@ struct MainView: View {
             .navigationTitle(runtime.pane.rawValue)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    let on = runtime.organizer.memory.settings.enabled
-                    Button { runtime.toggle() } label: {
-                        Label(on ? "Pause" : "Resume", systemImage: on ? "pause.fill" : "play.fill")
-                    }.disabled(runtime.organizer.unreadable).help(on ? "Pause automatic grouping" : "Resume automatic grouping")
+                    PauseControl(runtime: runtime)
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Preview") { runtime.choose(.preview) }
+                        .disabled(!runtime.canOrganize).help("Review suggestions before moving tabs")
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Organize Now") { runtime.organize() }.primaryAction()
@@ -42,6 +43,12 @@ struct MainView: View {
             }
         }
         .frame(minWidth: 660, idealWidth: 720, minHeight: 460, idealHeight: 560)
+        .sheet(item: Binding(get: { runtime.organizer.draft }, set: { if $0 == nil { runtime.organizer.cancelDraft() } })) { draft in
+            GroupingSheet(runtime: runtime, draft: draft)
+        }
+        .sheet(isPresented: Binding(get: { runtime.finding }, set: { runtime.finding = $0 })) {
+            FindTabSheet(runtime: runtime)
+        }
     }
 }
 
@@ -117,6 +124,7 @@ struct OverviewView: View {
                     HStack {
                         Text(runtime.windowTitle)
                         Spacer()
+                        Button("Pick Tabs…") { runtime.choose(.pick) }.disabled(!runtime.canPick).buttonStyle(.link)
                         Text(counted(space.total, "tab")).font(.callout).monospacedDigit().foregroundStyle(.secondary)
                     }
                 } footer: {
@@ -264,7 +272,7 @@ struct SettingsView: View {
     let runtime: Runtime
 
     var body: some View {
-        let on = runtime.organizer.memory.settings.enabled, locked = runtime.organizer.unreadable
+        let on = runtime.organizer.memory.settings.enabled, locked = runtime.organizer.settingsLocked
         Form {
             Section {
                 Toggle(isOn: runtime.binding(\.enabled)) {
@@ -292,7 +300,7 @@ struct SettingsView: View {
                 Text("Automatic AI runs are at least ten minutes apart. None happen while you’re away, in another app or watching a video.")
             }.disabled(!on || locked)
             Section {
-                WishesField(runtime: runtime)
+                if runtime.organizer.memory.settings.method != .rules { WishesField(runtime: runtime) }
                 Toggle(isOn: runtime.binding(\.colorsGroups)) {
                     Text("Color new groups by topic")
                     Text("Music turns pink and code turns blue, for example. Existing groups keep their color.")
@@ -300,7 +308,7 @@ struct SettingsView: View {
             } header: {
                 Text("How groups are made")
             } footer: {
-                Text("Your wishes go along with every AI run.")
+                if runtime.organizer.memory.settings.method != .rules { Text("Your wishes go along with every AI run.") }
             }.disabled(locked)
             Section("Menu bar") {
                 MarkLegend()
@@ -348,6 +356,26 @@ struct ModelSection: View {
     var body: some View {
         let settings = runtime.organizer.memory.settings, apple = runtime.appleNote
         Section {
+            Picker("Group with", selection: Binding(get: { settings.method }, set: { method in runtime.edit { $0.method = method } })) {
+                ForEach(GroupingMethod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            if settings.method == .rules {
+                SiteRuleList(runtime: runtime)
+            } else if settings.method == .chatGPT {
+                cloud(settings, apple: apple)
+            }
+        } header: {
+            Text("Grouping")
+        } footer: {
+            switch settings.method {
+            case .chatGPT: Text("ChatGPT models usually share one allowance. Apple Intelligence can step in when it runs out.")
+            case .apple: Text(runtime.setback(of: .apple) ?? apple.words)
+            case .rules: Text("Only exact sites in your rules can move automatically. Tabfold won’t ask an AI model.")
+            }
+        }.task(id: settings.method) { await runtime.findModels() }
+    }
+
+    @ViewBuilder private func cloud(_ settings: TabfoldCore.Settings, apple: (words: String, works: Bool)) -> some View {
             Picker(selection: Binding(get: { settings.first }, set: { model in runtime.edit { $0.first = model } })) {
                 ForEach(runtime.choices) { Text($0.name).tag($0) }
             } label: {
@@ -366,11 +394,6 @@ struct ModelSection: View {
                 Text(settings.second == nil ? "Use Apple Intelligence if it fails" : "Use Apple Intelligence if both fail")
                 Text(settings.usesAppleIntelligence ? runtime.setback(of: .apple) ?? apple.words : apple.words)
             }.toggleStyle(.checkbox).disabled(!apple.works && !settings.usesAppleIntelligence)
-        } header: {
-            Text("AI models")
-        } footer: {
-            Text("The models from ChatGPT run at their lowest setting and usually share one allowance. Once that’s used up, Apple Intelligence can still step in.")
-        }.task { await runtime.findModels() }
     }
 }
 
@@ -405,15 +428,20 @@ struct PrivacyView: View {
     var body: some View {
         Form {
             Section {
+                let method = runtime.organizer.memory.settings.method
+                if method == .rules {
+                    Text("Site rules match the sites you choose on this Mac.")
+                } else {
                 Toggle(isOn: runtime.binding(\.shareTitles)) {
                     Text("Include short tab titles")
                     Text("Up to 80 characters each. Titles can contain personal information.")
-                }.disabled(runtime.organizer.unreadable)
-                DisclosureGroup("See what gets sent about this window", isExpanded: $showsRequest) {
+                }.disabled(runtime.organizer.settingsLocked)
+                DisclosureGroup(method == .apple ? "See what Apple Intelligence reads" : "See what gets sent about this window", isExpanded: $showsRequest) {
                     RequestPreview(request: runtime.organizer.request, loose: runtime.organizer.space?.tabs.count ?? 0)
                 }
+                }
             } header: {
-                Text("What gets sent")
+                Text(runtime.organizer.memory.settings.method == .chatGPT ? "What gets sent" : "Local grouping")
             } footer: {
                 Text(Self.summary(runtime.organizer.memory.settings))
             }
@@ -434,13 +462,13 @@ struct PrivacyView: View {
                 Text("Skip these sites")
             } footer: {
                 Text("Tabs on these sites and their subdomains never reach a model and never move.")
-            }.disabled(runtime.organizer.unreadable)
+            }.disabled(runtime.organizer.settingsLocked)
             Section {
                 LabeledContent {
                     Button("Show in Finder") { runtime.showFile() }.secondaryAction()
                 } label: {
                     Text("Memory file")
-                    Text("It holds tab IDs, site fingerprints, group names and your settings, but no tab titles or addresses.")
+                    Text("It stores tab IDs, site fingerprints, group names and settings, including sites you add to rules or skip. It leaves out tab titles and full addresses.")
                 }
             } header: {
                 Text("On this Mac")
@@ -452,6 +480,8 @@ struct PrivacyView: View {
 
     /// Who gets what, by name.
     static func summary(_ settings: TabfoldCore.Settings) -> String {
+        if settings.method == .rules { return "Tabfold uses site names only. No model receives your tabs." }
+        if settings.method == .apple { return "Apple Intelligence sorts tabs on this Mac. Tabfold won’t contact ChatGPT." }
         let names = [settings.first.name] + [settings.second?.name].compactMap { $0 }
         return "\(names.joined(separator: " and ")) \(names.count == 1 ? "gets" : "get") site names, group names and the sites in each group through your ChatGPT sign-in, along with your wishes from Settings. Tabfold never sends full addresses or page contents."
             + (settings.usesAppleIntelligence ? " Apple Intelligence works on this Mac, so nothing leaves it." : "")
@@ -466,7 +496,7 @@ struct PrivacyView: View {
 /// The same value that goes to the model, line by line. Looking at it sends nothing.
 struct RequestPreview: View {
     let request: Review.Request?
-    /// All loose tabs in the window. A request has room for 64 of them.
+    /// Some loose tabs may be busy or beyond the first batch.
     let loose: Int
     var body: some View {
         if let request, !request.tabs.isEmpty {
@@ -478,12 +508,12 @@ struct RequestPreview: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 if loose > request.tabs.count {
-                    Text("\(counted(loose - request.tabs.count, "more tab")) didn’t fit. Loose tabs take turns when there are more than \(request.tabs.count).")
+                    Text("\(counted(loose - request.tabs.count, "more tab")) left out of this request. Busy tabs wait, and large windows take turns.")
                 }
                 Text("Opening this list doesn’t send anything.")
             }.font(.callout).foregroundStyle(.secondary)
         } else {
-            Text(request == nil ? "Open a regular Ardia window to see an example." : "Nothing. This window has no loose tabs that Tabfold may move.")
+            Text(request == nil ? "Show a regular Ardia window to see what Tabfold can read." : "No loose tabs are ready to group.")
                 .font(.callout).foregroundStyle(.secondary)
         }
     }

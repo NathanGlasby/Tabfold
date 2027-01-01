@@ -1,0 +1,349 @@
+[
+  {
+    "id": "drifting-track",
+    "tabs": [
+      "vidmanual.example Fix subtitle drift after changing the frame rate"
+    ],
+    "groups": [],
+    "existing": [
+      {"name":"Subtitle sync","sites":["vidmanual.example","texttracks.example"],"join":[1]},
+      {"name":"Rink bookings","sites":["rinkdesk.example"],"join":[]}
+    ],
+    "fresh": [1]
+  },
+  {
+    "id": "green-screen",
+    "tabs": [
+      "vidmanual.example Remove the green background from a video clip"
+    ],
+    "groups": [],
+    "existing": [
+      {"name":"Subtitle sync","sites":["vidmanual.example","texttracks.example"],"join":[]},
+      {"name":"Rink bookings","sites":["rinkdesk.example"],"join":[]}
+    ],
+    "fresh": [1]
+  },
+  {
+    "id": "three-kinds-of-seal",
+    "tabs": [
+      "pumpfix.example Replacing the shaft seal on a pond pump",
+      "coastwatch.example How to identify a harbor seal pup",
+      "craftcounter.example Brass wax seal stamp with a fern motif",
+      "waterspares.example Mechanical seal kit for a leaking pond pump",
+      "readerdesk.example Interview with a costume designer",
+      "eventgate.example Renew a museum pass",
+      "fieldguide.example Telling a gray seal from a harbor seal"
+    ],
+    "groups": [[1,4],[2,7]]
+  },
+  {
+    "id": "pitch",
+    "tabs": [
+      "foundrynotes.example How long should an investor pitch deck be?",
+      "roofcheck.example Calculating roof pitch from the attic",
+      "singbetter.example Ear training for absolute pitch",
+      "outdoorbookings.example Reserve a tent pitch by the lake",
+      "displayguide.example What does pixel pitch mean on an LED sign?",
+      "fieldequipment.example How to mark a football pitch"
+    ],
+    "groups": []
+  },
+  {
+    "id": "october-sky",
+    "tabs": [
+      "skylookup.example Where to see the October solar eclipse",
+      "querypad.example Convert a spreadsheet to a mailing list",
+      "watchsafe.example How to make a pinhole viewer for the eclipse",
+      "reelshelf.example Behind the scenes of a puppet animation",
+      "wirespool.example Braided fabric cable by the metre",
+      "lenscart.example Certified solar eclipse glasses in packs of four",
+      "readingclub.example New mystery novels",
+      "styleboard.example Short haircuts for curly hair"
+    ],
+    "groups": [[1,3,6]]
+  },
+  {
+    "id": "rescue-portal",
+    "tabs": [
+      "civicdesk.example Food rescue volunteer pickup rota",
+      "civicdesk.example How to report a broken street lamp",
+      "civicdesk.example Food rescue handbook for drivers",
+      "civicdesk.example Borrowing a projector from the library",
+      "civicdesk.example Food rescue collection route changes"
+    ],
+    "groups": [[1,3,5]]
+  },
+  {
+    "id": "stallholder",
+    "tabs": [
+      "formshelf.example Makers market stallholder application",
+      "layoutroom.example Makers market booth floor plan",
+      "readlater.example The history of arcade sound effects",
+      "buildboard.example Makers market display stand measurements",
+      "queuebox.example My inbox",
+      "eventdesk.example Makers market stallholder fee calculator",
+      "insoles.example Walking shoe width guide"
+    ],
+    "groups": [[1,2,4,6]]
+  },
+  {
+    "id": "stallholder-by-role",
+    "tabs": [
+      "formshelf.example Makers market stallholder application",
+      "layoutroom.example Makers market booth floor plan",
+      "readlater.example The history of arcade sound effects",
+      "buildboard.example Makers market display stand measurements",
+      "queuebox.example My inbox",
+      "eventdesk.example Makers market stallholder fee calculator",
+      "insoles.example Walking shoe width guide"
+    ],
+    "groups": [[1,6],[2,4]],
+    "preferences": "For the makers market, keep the application and fees together. Put the floor plan and display measurements in a separate group."
+  },
+  {
+    "id": "printing-at-home",
+    "tabs": [
+      "talleres.example Cómo estampar camisetas con serigrafía en casa",
+      "cityshelf.example Recetas con calabaza",
+      "screenlab.example Choosing mesh for screen printing T-shirts",
+      "eyecare.example Contact lens travel cases",
+      "tintas.example Tintas al agua para serigrafía textil",
+      "musiclessons.example Introducción al contrabajo"
+    ],
+    "groups": [[1,3,5]]
+  },
+  {
+    "id": "noeuds-et-teinture",
+    "tabs": [
+      "voilepratique.example Apprendre le nœud de chaise sur un voilier",
+      "laineterre.example Teindre la laine avec des pelures d'oignon",
+      "reportages.example Les premiers jours du cinéma muet",
+      "deckmanual.example Sailing knots for beginners",
+      "ateliertextile.example Teinture végétale de la laine",
+      "ticketbureau.example Réserver un terrain de squash",
+      "cuisineutile.example Réussir la pâte à tarte"
+    ],
+    "groups": [[2,5]],
+    "existing": [
+      {"name":"Nœuds de voile","sites":["voilepratique.example","marins.example"],"join":[1,4]},
+      {"name":"Observations de papillons","sites":["terrain.example"],"join":[]}
+    ]
+  },
+  {
+    "id": "radio-and-wax",
+    "tabs": [
+      "broadcastdesk.example Starting a community radio station",
+      "handwork.example 手作りキャンドルの芯の選び方",
+      "bentoletters.example お弁当のおかずレシピ",
+      "localairwaves.example コミュニティラジオ局の開設に必要な機材",
+      "hillside.example How to tell a pine from a spruce",
+      "candleworks.example Soy wax for homemade candles",
+      "soundworkshop.example Community radio studio equipment checklist",
+      "ticketcounter.example バレーボールの試合日程"
+    ],
+    "groups": [[1,4,7],[2,6]]
+  },
+  {
+    "id": "opening-study",
+    "tabs": [
+      "livrosabertos.example Como escolher um livro de poesia",
+      "xadrezclube.example Defesa Siciliana para iniciantes no xadrez",
+      "cultivofacil.example Quando podar uma roseira",
+      "tabuleiro.example Partida comentada de xadrez com a Defesa Siciliana"
+    ],
+    "groups": [[2,4]]
+  },
+  {
+    "id": "community-board-a",
+    "tabs": [
+      "fieldunit.example Pond survey kit for testing dissolved oxygen",
+      "clubtasks.example Neighbourhood seed swap sign-up sheet",
+      "journalhub.example Monitoring oxygen in a garden pond",
+      "labforum.example Calibrating a dissolved oxygen meter for pond water",
+      "workbench.example Patching a punctured air mattress",
+      "placards.example Printable seed swap table signs",
+      "towndesk.example Volunteer checklist for the seed swap",
+      "poetrynight.example How to perform spoken word on stage"
+    ],
+    "groups": [[2,6,7]],
+    "existing": [
+      {"name":"Pond oxygen tests","sites":["fieldunit.example","pondnotes.example"],"join":[]},
+      {"name":"Hall lighting","sites":["clubtasks.example"],"join":[]}
+    ],
+    "fresh": [6]
+  },
+  {
+    "id": "community-board-b",
+    "tabs": [
+      "fieldunit.example Pond survey kit for testing dissolved oxygen",
+      "clubtasks.example Neighbourhood seed swap sign-up sheet",
+      "journalhub.example Monitoring oxygen in a garden pond",
+      "labforum.example Calibrating a dissolved oxygen meter for pond water",
+      "workbench.example Patching a punctured air mattress",
+      "placards.example Printable seed swap table signs",
+      "towndesk.example Volunteer checklist for the seed swap",
+      "poetrynight.example How to perform spoken word on stage"
+    ],
+    "groups": [],
+    "existing": [
+      {"name":"Pond oxygen tests","sites":["fieldunit.example","pondnotes.example"],"join":[1,3,4]},
+      {"name":"Hall lighting","sites":["clubtasks.example"],"join":[]}
+    ],
+    "fresh": [3]
+  },
+  {
+    "id": "community-board-c",
+    "tabs": [
+      "fieldunit.example Pond survey kit for testing dissolved oxygen",
+      "clubtasks.example Neighbourhood seed swap sign-up sheet",
+      "journalhub.example Monitoring oxygen in a garden pond",
+      "labforum.example Calibrating a dissolved oxygen meter for pond water",
+      "workbench.example Patching a punctured air mattress",
+      "placards.example Printable seed swap table signs",
+      "towndesk.example Volunteer checklist for the seed swap",
+      "poetrynight.example How to perform spoken word on stage"
+    ],
+    "groups": [],
+    "existing": [
+      {"name":"Pond oxygen tests","sites":["fieldunit.example","pondnotes.example"],"join":[]},
+      {"name":"Hall lighting","sites":["clubtasks.example"],"join":[]}
+    ],
+    "fresh": [5,8]
+  },
+  {
+    "id": "loose-lid",
+    "tabs": [
+      "postroom.example Parcel tracking",
+      "clipshelf.example Replacing an electric kettle lid spring",
+      "lookup.example Museum admission on public holidays",
+      "forumdesk.example How to fix a loose lid on an electric kettle",
+      "guidestack.example Electric kettle lid spring diagram"
+    ],
+    "groups": [[2,4,5]]
+  },
+  {
+    "id": "generic-sites",
+    "tabs": [
+      "postroom.example Parcel tracking",
+      "clipshelf.example Replacing an electric kettle lid spring",
+      "lookup.example Museum admission on public holidays",
+      "forumdesk.example How to fix a loose lid on an electric kettle",
+      "guidestack.example Electric kettle lid spring diagram"
+    ],
+    "groups": [],
+    "titles": false
+  },
+  {
+    "id": "courses-without-titles",
+    "tabs": [
+      "orienteeringmaps.example Map symbols",
+      "replybasket.example Unanswered invitations",
+      "orienteeringclub.example Beginner courses",
+      "pastabaskets.example New stock",
+      "orienteeringgear.example Thumb compasses",
+      "rentaldesks.example Open day"
+    ],
+    "groups": [[1,3,5]],
+    "titles": false
+  },
+  {
+    "id": "untitled",
+    "tabs": [
+      "notedesk.example",
+      "searchpad.example",
+      "notedesk.example",
+      "filestore.example"
+    ],
+    "groups": []
+  },
+  {
+    "id": "two-presses",
+    "tabs": [
+      "bookarts.example Setting type on a letterpress",
+      "traininglog.example How to improve a standing overhead press",
+      "campuspost.example Press release about a new language course",
+      "typebench.example Replacing the rollers on a printing press",
+      "coaching.example Overhead press technique with a barbell",
+      "towelrack.example Linen napkins in a set of four",
+      "coralguide.example Identifying a reef fish by its fins"
+    ],
+    "groups": [],
+    "existing": [
+      {"name":"Letterpress workshop","sites":["bookarts.example","typebench.example"],"join":[1,4]},
+      {"name":"Overhead press","sites":["traininglog.example"],"join":[2,5]},
+      {"name":"Sandwich presses","sites":["appliancebench.example"],"join":[]}
+    ],
+    "fresh": [1,2,3,7]
+  },
+  {
+    "id": "annual-lanterns",
+    "tabs": [
+      "eventfiles.example Lantern parade 2025 volunteer schedule",
+      "workshopplan.example Lantern parade 2026 construction guide",
+      "eventfiles.example Stage layout for the 2025 lantern parade",
+      "postergallery.example Lantern parade 2026 publicity artwork",
+      "ticketsheet.example Winter league team standings",
+      "routebook.example Proposed 2026 lantern parade route"
+    ],
+    "groups": [[2,4,6]],
+    "preferences": "Keep all the 2025 lantern parade pages loose. I only want the 2026 parade grouped."
+  },
+  {
+    "id": "silent-project",
+    "tabs": [
+      "parkletter.example Building a nesting box for bats",
+      "designroom.example Bat box hanging brackets",
+      "soundatlas.example A night walker's guide to bat calls",
+      "madehere.example Weatherproof roof for a bat box",
+      "printbulletin.example The history of typewriters",
+      "echochart.example Identifying bats by their calls",
+      "bakingcircle.example How to make an apple tart"
+    ],
+    "groups": [[3,6]],
+    "preferences": "Only group the pages about recognising bat calls. Leave every other tab alone, including the bat boxes."
+  },
+  {
+    "id": "pool-repair",
+    "tabs": [
+      "repairguide.example Patch an inflatable paddling pool",
+      "supplydesk.example Waterproof patch kit for inflatable pools"
+    ],
+    "groups": [[1,2]]
+  },
+  {
+    "id": "end-of-week",
+    "tabs": [
+      "foldingbench.example Fold an origami crane in ten steps",
+      "playbook.example Theatre costume fitting schedule",
+      "clubhub.example Score sheets for a chess tournament",
+      "counterbrew.example How often to descale an espresso machine",
+      "woodlane.example Restoring a wooden rocking horse",
+      "boardlists.example Spring chess tournament pairings",
+      "paperstore.example Precut origami paper for paper cranes",
+      "civicworks.example Why the new traffic lights flash at night",
+      "curtainroom.example Costume measurements for the theatre cast",
+      "lookaround.example How to test soil acidity",
+      "labreads.example Why do soap bubbles shimmer?",
+      "sportsboard.example Chess tournament time controls",
+      "hifihelp.example Keep a record player level",
+      "sidestage.example Costume hire for the theatre production",
+      "supportpages.example Replacing a cracked phone screen",
+      "workshopcorner.example Rocking horse restoration before and after",
+      "clubhub.example Results archive for the rowing team",
+      "aquariumcare.example Caring for freshwater shrimp",
+      "papercraft.example Folding paper cranes with patterned paper",
+      "summermornings.example Learning to ride a unicycle",
+      "easelnotes.example Watercolour portraits in half an hour",
+      "civicworks.example Request another recycling bin",
+      "soundclips.example Field recordings of summer thunderstorms",
+      "clockdesk.example World time converter"
+    ],
+    "groups": [[1,7,19],[3,6,12]],
+    "existing": [
+      {"name":"Theatre costumes","sites":["playbook.example","sidestage.example"],"join":[2,9,14]},
+      {"name":"Rocking horse restoration","sites":["woodlane.example"],"join":[5,16]},
+      {"name":"Street mural","sites":["civicworks.example"],"join":[]}
+    ],
+    "fresh": [6,9,11,16,17,19,23]
+  }
+]

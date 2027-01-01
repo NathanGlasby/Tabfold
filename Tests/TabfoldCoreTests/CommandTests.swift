@@ -126,7 +126,7 @@ struct CommandTests {
             ("The 'gpt-6-luna' model is not supported when using Codex with a ChatGPT account.", "Pick another model in Settings", 3600),
             ("stream disconnected before completion: error sending request for url", offline, 300),
             ("failed to lookup address information: dns error", offline, 300),
-            ("something new", "said “something new”", 600)] {
+            ("something new", "exit 1", 600)] {
             let failure = Codex.failure("ERROR: " + error, status: 1)
             #expect(failure.localizedDescription.contains(words), "\(error) became “\(failure.localizedDescription)”")
             #expect(failure.wait == wait, "\(error)")
@@ -225,7 +225,7 @@ struct CommandTests {
 
     @Test func lunaExplainsWhatWentWrong() async throws {
         for (script, expected) in [("echo 'Error: Not logged in.' >&2; exit 1", "signed out"), ("echo nonsense", "unreadable"),
-                                   ("echo 'Error: Unknown feature flag: something_else' >&2; exit 1", "said “Unknown feature flag: something_else”"),
+                                   ("echo 'Error: Unknown feature flag: something_else' >&2; exit 1", "doesn’t recognize a feature flag"),
                                    ("exit 4", "exit 4")] {
             try await with(script: script) { (tool: URL) async throws -> Void in
                 let luna = Codex(tools: Executables(ardia: nil, codex: tool, schema: URL(filePath: "/tmp/schema.json")))

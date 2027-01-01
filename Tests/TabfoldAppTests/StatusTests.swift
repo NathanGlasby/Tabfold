@@ -18,6 +18,15 @@ struct StatusTests {
 
     private func clock(_ seconds: Double) -> String { now.addingTimeInterval(seconds).formatted(date: .omitted, time: .shortened) }
 
+    @Test func siteRulesExplainWhatToDoNext() {
+        let empty = status { $0.activeRules = 0 }
+        #expect(empty.headline == "No active site rules" && empty.detail.contains("Settings"))
+        let active = status { $0.activeRules = 1 }
+        #expect(active.detail == "Tabfold checks new tabs against your site rules.")
+        let paused = status(.paused) { $0.activeRules = 1; $0.enabled = false }
+        #expect(paused.actions.contains(.resume))
+    }
+
     @Test func countsReadNaturally() {
         #expect(counted(0, "tab") == "0 tabs")
         #expect(counted(1, "tab") == "1 tab")

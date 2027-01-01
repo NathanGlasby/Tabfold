@@ -85,7 +85,9 @@ struct GroupingTests {
         let request = Review(space: live, tabs: live.tabs, fresh: [], trigger: .manual, shareTitles: true)
         let body = String(decoding: try request.prompt(), as: UTF8.self)
         #expect(!body.contains("novels.example") && !body.contains("site2.example"))
-        #expect(body.contains(#"{"name":"Reading","sites":[]}"#))
+        // Even the group name can reveal what an excluded site is for.
+        #expect(!body.contains("Reading"))
+        #expect(live.groups[0].name == "Reading" && live.destinations.isEmpty)
         #expect(live.groups[0].tabs.count == 2)
         // A skipped site includes its subdomains, but not a site whose name merely ends the same way.
         var mail = space(0)

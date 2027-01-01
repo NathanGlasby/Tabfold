@@ -1810,7 +1810,10 @@ struct OrganizerTests {
         try FileManager.default.removeItem(at: store.file)
         await app.check(.refresh) { present }
         #expect(!app.unreadable && app.lost)
-        #expect(try !store.read().settings.enabled)
+        #expect(app.trouble?.kind == .lost && !app.memory.settings.enabled)
+        let saved = try store.saved()
+        let paused = try #require(saved)
+        #expect(paused.lost == true && !paused.settings.enabled)
         #expect(await m.reviews.isEmpty)
     }
 

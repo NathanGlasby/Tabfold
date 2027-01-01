@@ -1,0 +1,1700 @@
+[
+  {
+    "id": "wlab-19-reed",
+    "tabs": [
+      "windbench.example How to scrape a bassoon reed that plays too sharp",
+      "stillcart.example Your basket",
+      "estuarynotes.example Mapping the reeds at Hazel Fen",
+      "anglelamp.example Lumenleaf desk lamp replacement hinge",
+      "lateleaf.example The Reed Lantern | paperback edition",
+      "doublecane.example Bassoon reed blanks by strength and scrape",
+      "tinpost.example Inbox",
+      "surveyboard.example Hazel Fen reed bed counts for the autumn survey",
+      "pocketpages.example Reed notes",
+      "trailshuttle.example Weekend coach timetable",
+      "sparesbay.example Brass pivot and hinge kit for Lumenleaf lamps",
+      "linenlab.example Removing wax from tablecloths",
+      "windbench.example Bassoon reed adjustment with a fine knife",
+      "deskbreak.example Daily letter puzzle",
+      "wetlandwire.example Volunteers needed for the Hazel Fen reed survey",
+      "jarrecipe.example Preserved lemons with coriander",
+      "ledgerkit.example Invoice templates for freelancers",
+      "fixitforum.example Lumenleaf desk lamp hinge slips under load",
+      "starwindow.example Lunar eclipse viewing times"
+    ],
+    "groups": [
+      [
+        1,
+        6,
+        13
+      ],
+      [
+        3,
+        8,
+        15
+      ],
+      [
+        4,
+        11,
+        18
+      ]
+    ],
+    "free": [
+      9
+    ]
+  },
+  {
+    "id": "wlab-20-shared-tools",
+    "tabs": [
+      "draftwell.example Wren Fair pocket programme | print proof",
+      "taskloom.example Importing cards from a spreadsheet",
+      "draftwell.example Oakroom upright piano tuning record",
+      "taskloom.example Reopen the east platform at Mallow Halt",
+      "goldmail.example Sent items",
+      "taskloom.example Wren Fair programme | confirm page count with printer",
+      "draftwell.example Mallow Halt east platform works schedule",
+      "growpod.example Sprouting lentils in a jar",
+      "benchchat.example Oakroom upright piano drops out of tune on high notes",
+      "draftwell.example Final schedule",
+      "threadport.example Linen fabric by the metre",
+      "benchchat.example Who can proofread the Wren Fair programme?",
+      "cueboard.example Film quiz archive",
+      "taskloom.example Book a piano tuner for the Oakroom upright",
+      "farfield.example Satellite images of volcanic islands",
+      "benchchat.example When will the east platform at Mallow Halt reopen?",
+      "toybarge.example Floating bath toys",
+      "brightforms.example Reset your password",
+      "draftwell.example Wren Fair programme cover artwork",
+      "elmradio.example Listen live"
+    ],
+    "groups": [
+      [
+        1,
+        6,
+        12,
+        19
+      ],
+      [
+        3,
+        9,
+        14
+      ],
+      [
+        4,
+        7,
+        16
+      ]
+    ],
+    "free": [
+      10
+    ]
+  },
+  {
+    "id": "wlab-21-new-arrivals",
+    "tabs": [
+      "tincrust.example A deeper dish for a damson pie",
+      "kitmanual.example Replacement bearings for a band saw",
+      "swatchfarm.example Wool dye colour chart",
+      "shorequeue.example Ferry tickets to Pebble Nook",
+      "rivercard.example Miniature postcard collection",
+      "timetile.example Timesheet for this week",
+      "sharpwork.example Band saw bearing sizes by wheel diameter",
+      "leafmail.example New inbox messages",
+      "shorequeue.example Pebble Nook ferry luggage rules",
+      "oldscore.example Viola recital tickets",
+      "sidelight.example Aquarium light timer settings",
+      "pennytype.example How to adjust letter spacing",
+      "sharedpad.example Notes for the weekend",
+      "yarnlab.example Dyeing wool with onion skins",
+      "lakebeats.example Evening jazz broadcast",
+      "tapgarden.example Willowbrook allotment hand pump repair guide",
+      "ferryfolio.example Pebble Nook ferry changes for winter",
+      "dustclub.example Which dust bag fits a bench sander?",
+      "bakebench.example Damson pie filling that holds its shape",
+      "toolchest.example Replacement seals for the Willowbrook allotment hand pump",
+      "kitebarn.example Sled kite bridle lengths for a first flight"
+    ],
+    "groups": [
+      [
+        16,
+        20
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Sled kites",
+        "sites": [
+          "kitebarn.example",
+          "windtether.example"
+        ],
+        "join": [
+          21
+        ]
+      },
+      {
+        "name": "Bookbinding",
+        "sites": [
+          "foldstitch.example",
+          "endpaperbay.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Ceiling plaster",
+        "sites": [
+          "skimcoatshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tidal power",
+        "sites": [
+          "turbineyard.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Hurdle drills",
+        "sites": [
+          "stridebench.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chair caning",
+        "sites": [
+          "wovenback.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bee hotels",
+        "sites": [
+          "solitarynest.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Harpsichords",
+        "sites": [
+          "quillkeys.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Public fountains",
+        "sites": [
+          "spoutwalk.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Toy railways",
+        "sites": [
+          "littlelocos.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Weaving looms",
+        "sites": [
+          "heddleshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pepper varieties",
+        "sites": [
+          "hotpodseed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Runway markings",
+        "sites": [
+          "taxiwayguide.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Radio plays",
+        "sites": [
+          "scriptwaves.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stained glass",
+        "sites": [
+          "leadlightworks.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chess openings",
+        "sites": [
+          "pawnlibrary.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Silent film",
+        "sites": [
+          "reelcabinet.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pebble Nook ferry",
+        "sites": [
+          "shorequeue.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Street food",
+        "sites": [
+          "marketbites.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stone arches",
+        "sites": [
+          "voussoirpress.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tea ceramics",
+        "sites": [
+          "teacupindex.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Swim lanes",
+        "sites": [
+          "poolclock.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Watch springs",
+        "sites": [
+          "tickworkshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Soap moulds",
+        "sites": [
+          "lathertools.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Laser cutters",
+        "sites": [
+          "beamcutters.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Attic insulation",
+        "sites": [
+          "warmloft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Glider flights",
+        "sites": [
+          "ridgepilots.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Curtain tracks",
+        "sites": [
+          "drawcords.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sundials",
+        "sites": [
+          "noonshadows.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Arcade cabinets",
+        "sites": [
+          "joystickbarn.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cloud formations",
+        "sites": [
+          "sketchthesky.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Desktop fonts",
+        "sites": [
+          "seriffoundry.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Canoe paddles",
+        "sites": [
+          "bladeandshaft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Local elections",
+        "sites": [
+          "ballotroom.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tennis ladders",
+        "sites": [
+          "racketleague.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Field mushrooms",
+        "sites": [
+          "sporetrails.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rain barrels",
+        "sites": [
+          "gutterstore.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Mosaic tiles",
+        "sites": [
+          "tinygrout.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Damson pie",
+        "sites": [
+          "tincrust.example"
+        ],
+        "join": [
+          1,
+          19
+        ]
+      }
+    ],
+    "fresh": [
+      8,
+      13,
+      19,
+      20,
+      21
+    ],
+    "free": [
+      13
+    ]
+  },
+  {
+    "id": "wlab-21-site-rule",
+    "tabs": [
+      "sproutbin.example Winter pea seeds",
+      "wordnotch.example Draft recipes for the winter supper",
+      "inkcrate.example Order status",
+      "musicporch.example Listening room",
+      "riverread.example How to choose a pea variety for short days",
+      "glasspass.example Sign in",
+      "sproutbin.example Delivery information",
+      "gardenrake.example Winter peas that grow on a windowsill",
+      "wordnotch.example Watercolour paper sizes",
+      "inkcrate.example Artist ink colour guide",
+      "trailcast.example Mountain weather",
+      "silkbird.example Return an item",
+      "wordnotch.example Annual festival notes",
+      "fishpond.example A new filter for small tanks",
+      "sproutbin.example Saved basket",
+      "crypticcloud.example Quick puzzle",
+      "paperecho.example Mixing blue ink for a calligraphy pen",
+      "booknest.example New releases",
+      "stoneport.example Cathedral tours",
+      "inkcrate.example Contact support",
+      "bluepath.example Tram service on Sundays"
+    ],
+    "groups": [
+      [
+        1,
+        7,
+        15
+      ],
+      [
+        3,
+        10,
+        20
+      ]
+    ],
+    "titles": false,
+    "preferences": "Group repeat visits to the same site. Always leave wordnotch.example loose."
+  },
+  {
+    "id": "wlab-31-old-work",
+    "tabs": [
+      "ashbinder.example Make a dust jacket for a field guide",
+      "pagecorner.example Field guide dust jacket dimensions",
+      "switchpost.example Inbox",
+      "nookcast.example Harbour market opening times",
+      "juniperforge.example Pressed steel tent pegs",
+      "lampfern.example Fixing a squeaky treadle sewing machine",
+      "windgrid.example Daily pollen count",
+      "noteweir.example Harbour market stall rental form",
+      "groundloop.example Tent pegs for hard clay soil",
+      "loomrepair.example Oiling the treadle on a sewing machine",
+      "chalkshed.example Blackboard paint colour samples",
+      "pebblelist.example Field guide dust jacket paper stock",
+      "jarandpot.example Pickling small onions",
+      "parterre.example Black tulip bulb catalogue",
+      "northstand.example Harbour market vendor map",
+      "twistpress.example Onion pickle jars and lids",
+      "silverline.example Treadle sewing machine replacement belt",
+      "mealbasket.example What to serve with pickled onions",
+      "dawntea.example Coffee grinder replacement burrs",
+      "inkdrop.example Crossword of the day",
+      "growfolio.example Black tulips for a container garden",
+      "broomhill.example Tenant recycling dates",
+      "greencanvas.example Black tulip planting depth",
+      "loudbench.example Bass cabinet wiring diagram",
+      "camporder.example Tent peg bundles for compact soil",
+      "fieldhorn.example Brass ensemble auditions",
+      "porchletter.example Weekly magazine renewal",
+      "bowlscore.example Bowling league standings",
+      "splitseed.example Celeriac mash with mustard",
+      "seashell.example Low tide rock pools",
+      "boulderbus.example Express bus lost property form"
+    ],
+    "groups": [],
+    "existing": [
+      {
+        "name": "Harbour market",
+        "sites": [
+          "nookcast.example",
+          "noteweir.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Treadle sewing machine",
+        "sites": [
+          "loomrepair.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      7,
+      20,
+      31
+    ]
+  },
+  {
+    "id": "wlab-31-headlines",
+    "tabs": [
+      "reachdaily.example Why the lower gates at Brindle Lock will stay shut through the spring",
+      "skylineread.example A night in the observatory where volunteers still draw planets by hand",
+      "gardenwatch.example Where gardeners have spotted the first banded snails of the new season",
+      "townpaper.example How the Maple Street theatre found a stage under its old ticket counter",
+      "acornpress.example How a small print shop kept the last wooden type in the valley in use",
+      "canalboard.example Emergency works at Brindle Lock will replace both lower gates in April",
+      "homecolumn.example A guide to getting more sunlight into a long and narrow kitchen garden",
+      "behindstage.example Why old carnival masks are returning to the Lantern Parade this summer",
+      "orbitjournal.example What a pair of lost radio signals could tell us about the distant past",
+      "naturedesk.example Counting stripes on garden snails for the annual banded snail survey",
+      "reachdaily.example Hidden stage at the Maple Street theatre opens for its first rehearsal",
+      "sandledger.example How hotels are making room for the seabirds that nest on their rooftops",
+      "townpaper.example What happens next after the surprise discovery on Maple Street this week",
+      "bargewire.example Boat crews face a longer journey while workers repair Brindle Lock gates",
+      "silverpress.example What happens to a mountain rescue hut after the winter season winds down",
+      "townpaper.example Restorers clean a century of dust off masks for the next Lantern Parade",
+      "seasidetimes.example Why an island ferry still delivers fresh bread before the morning rush",
+      "fieldjournal.example Send a photo of a banded snail from your garden to the spring survey",
+      "sportcolumn.example When the fastest runner in a relay should take the baton from a teammate",
+      "playbillow.example Seating plan for the newly uncovered stage at the Maple Street theatre",
+      "sevenposts.example Exploring a mountain of unfinished jigsaw puzzles at a charity warehouse",
+      "teaandtin.example A baker shares the trick to keeping cinnamon rolls soft until lunchtime",
+      "reachdaily.example New timetable for boats waiting to pass the lower gates at Brindle Lock",
+      "bookquay.example How to pack a wall of secondhand books when your moving boxes run short",
+      "behindstage.example From storage to the street with the masks of this year's Lantern Parade",
+      "autumnpress.example Why the oldest tree in the orchard gets its own handwritten weather log",
+      "craftlens.example What goes into a camera lens made for photographing snowflakes up close",
+      "shellchart.example Identify a banded snail by the stripes around the edge of its shell",
+      "meadowink.example How a village team put a tired cricket pitch back in shape before June",
+      "townpaper.example A look beneath the ticket office at the hidden Maple Street theatre stage",
+      "hillletter.example Five walks along abandoned quarry paths that now lead to quiet lakes"
+    ],
+    "groups": [
+      [
+        1,
+        6,
+        14,
+        23
+      ],
+      [
+        3,
+        10,
+        18,
+        28
+      ],
+      [
+        4,
+        11,
+        20,
+        30
+      ],
+      [
+        8,
+        16,
+        25
+      ]
+    ],
+    "free": [
+      13
+    ]
+  },
+  {
+    "id": "wlab-39-full-shelf",
+    "tabs": [
+      "chimeyard.example Replacing the clapper on the hill tower bell",
+      "sandclock.example Check tomorrow's sunrise",
+      "doughbook.example Apricot custard tart with a crisp base",
+      "borrowbox.example Library loans and renewals",
+      "roostledger.example Long-eared bat count at Fern Vale",
+      "tidypage.example Reorder pages in a scanned document",
+      "ridgeline.example Pine Hollow ski shuttle route",
+      "sailtag.example Returning a damaged suitcase",
+      "lanternlog.example Where to spot glowworms",
+      "woolrepair.example Reweaving the blue runner rug",
+      "hoverguide.example Helicopter model assembly",
+      "repairnotes.example Hill tower bell clapper measurements",
+      "hearthline.example Choosing a kitchen extractor hood",
+      "coastpins.example How gulls find their way inland",
+      "orbitlist.example Album releases this month",
+      "crumbshop.example Fluted tin for an apricot custard tart",
+      "clubpalm.example Indoor volleyball membership",
+      "fitlane.example Picking the right boot width",
+      "valleybus.example Pine Hollow ski shuttle tickets",
+      "quickwhisk.example How to poach an egg in broth",
+      "graybill.example Utility meter reading",
+      "tubeplace.example Boxing highlights",
+      "roostledger.example Fern Vale bat count volunteer shifts",
+      "freshorder.example Track a parcel",
+      "oakroom.example Puzzle night scores",
+      "sharedpad.example Saturday count sheet",
+      "postcorner.example Inbox",
+      "curlshop.example Care for a boar bristle hairbrush",
+      "repairnotes.example Blue runner rug fringe repair",
+      "windowlake.example Changing a bicycle chain",
+      "cleanlist.example Remove mildew from a canvas awning",
+      "frameoven.example Blind baking an apricot custard tart shell",
+      "leafroom.example Identify a vine by its bark",
+      "frogkey.example Learn the bass clef",
+      "woolroad.example Train departures at South Quarry",
+      "stacktray.example Desk organiser dimensions",
+      "snowboard.example Pine Hollow ski shuttle last departure",
+      "brownpaper.example Recycling used cooking oil",
+      "nightwalk.example How to log a Fern Vale bat sighting"
+    ],
+    "groups": [
+      [
+        3,
+        16,
+        32
+      ],
+      [
+        7,
+        19,
+        37
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Fern Vale bat count",
+        "sites": [
+          "roostledger.example",
+          "nightwalk.example"
+        ],
+        "join": [
+          5,
+          23,
+          39
+        ]
+      },
+      {
+        "name": "Bookbinding",
+        "sites": [
+          "foldstitch.example",
+          "endpaperbay.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Ceiling plaster",
+        "sites": [
+          "skimcoatshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tidal power",
+        "sites": [
+          "turbineyard.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Hurdle drills",
+        "sites": [
+          "stridebench.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chair caning",
+        "sites": [
+          "wovenback.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bee hotels",
+        "sites": [
+          "solitarynest.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Harpsichords",
+        "sites": [
+          "quillkeys.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Public fountains",
+        "sites": [
+          "spoutwalk.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Toy railways",
+        "sites": [
+          "littlelocos.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Weaving looms",
+        "sites": [
+          "heddleshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pepper varieties",
+        "sites": [
+          "hotpodseed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Runway markings",
+        "sites": [
+          "taxiwayguide.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Radio plays",
+        "sites": [
+          "scriptwaves.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stained glass",
+        "sites": [
+          "leadlightworks.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chess openings",
+        "sites": [
+          "pawnlibrary.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Silent film",
+        "sites": [
+          "reelcabinet.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Street food",
+        "sites": [
+          "marketbites.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stone arches",
+        "sites": [
+          "voussoirpress.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Hill tower bell repair",
+        "sites": [
+          "chimeyard.example",
+          "repairnotes.example"
+        ],
+        "join": [
+          1,
+          12
+        ]
+      },
+      {
+        "name": "Tea ceramics",
+        "sites": [
+          "teacupindex.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Swim lanes",
+        "sites": [
+          "poolclock.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Watch springs",
+        "sites": [
+          "tickworkshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Soap moulds",
+        "sites": [
+          "lathertools.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Laser cutters",
+        "sites": [
+          "beamcutters.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Attic insulation",
+        "sites": [
+          "warmloft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Glider flights",
+        "sites": [
+          "ridgepilots.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Curtain tracks",
+        "sites": [
+          "drawcords.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sundials",
+        "sites": [
+          "noonshadows.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Arcade cabinets",
+        "sites": [
+          "joystickbarn.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cloud formations",
+        "sites": [
+          "sketchthesky.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Desktop fonts",
+        "sites": [
+          "seriffoundry.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Canoe paddles",
+        "sites": [
+          "bladeandshaft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Local elections",
+        "sites": [
+          "ballotroom.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tennis ladders",
+        "sites": [
+          "racketleague.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Field mushrooms",
+        "sites": [
+          "sporetrails.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rain barrels",
+        "sites": [
+          "gutterstore.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Mosaic tiles",
+        "sites": [
+          "tinygrout.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bellflower seeds",
+        "sites": [
+          "petalseed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Blue runner rug",
+        "sites": [
+          "repairnotes.example",
+          "woolrepair.example"
+        ],
+        "join": [
+          10,
+          29
+        ]
+      }
+    ],
+    "free": [
+      26
+    ]
+  },
+  {
+    "id": "wlab-40-many-jobs",
+    "tabs": [
+      "deskplans.example Drop-leaf table hinge spacing",
+      "tintlab.example Dyeing a silk scarf with madder",
+      "planetdesk.example Red Moth comet finder chart",
+      "wildstay.example Moss Point bothy booking",
+      "dockmail.example Inbox",
+      "hifibench.example Faint hum from the Junco turntable",
+      "darkwells.example Pushing Raven 400 film by two stops",
+      "riverpass.example Tern Bay car ferry timetable",
+      "drumkitshop.example Snare wires for a brass piccolo drum",
+      "herbsquare.example Lemon polenta cake recipe",
+      "towncrier.example Why the library changed its lending rules",
+      "codeporch.example Pinboarder export hangs on empty lists",
+      "mapfold.example Route to Moss Point bothy from the ridge",
+      "lighttank.example Raven 400 development times at 1600",
+      "orbitscope.example Where to see comet Red Moth tonight",
+      "baskethill.example Weekly vegetable delivery",
+      "dyenotes.example Mordant for madder on silk scarves",
+      "spingroove.example Junco turntable hum when touching the tonearm",
+      "brassshed.example Matching hinges for a drop-leaf table",
+      "islandqueue.example Tern Bay car ferry reservation",
+      "catpost.example Why cats chatter at birds",
+      "taskscroll.example Fix empty list export in Pinboarder",
+      "roundtin.example Tin size for lemon polenta cake",
+      "skinworks.example Piccolo brass snare drum tuning tips",
+      "plainledger.example Water meter reading reminder",
+      "shootbetter.example Metering Raven 400 at 1600",
+      "makerchat.example How to recess a drop-leaf table hinge",
+      "wireclub.example Ground lead kit for a Junco turntable",
+      "loftnews.example Long jump qualifying distances",
+      "clothworkshop.example Silk madder scarf dye bath temperatures",
+      "rideback.example Bus fares for winter",
+      "codeporch.example Pinboarder empty export regression test",
+      "tideboard.example Tern Bay ferry car deck height limits",
+      "ovenletter.example Lemon syrup for polenta cake",
+      "restlist.example Grocery list",
+      "nightfield.example Red Moth comet rise and set times",
+      "windink.example History of mural painting",
+      "brassbeat.example Brass piccolo snare drum head sizes",
+      "wildstay.example Moss Point bothy key collection",
+      "morningwire.example Regional headlines"
+    ],
+    "groups": [
+      [
+        1,
+        19,
+        27
+      ],
+      [
+        2,
+        17,
+        30
+      ],
+      [
+        3,
+        15,
+        36
+      ],
+      [
+        4,
+        13,
+        39
+      ],
+      [
+        6,
+        18,
+        28
+      ],
+      [
+        7,
+        14,
+        26
+      ],
+      [
+        8,
+        20,
+        33
+      ],
+      [
+        9,
+        24,
+        38
+      ],
+      [
+        10,
+        23,
+        34
+      ],
+      [
+        12,
+        22,
+        32
+      ]
+    ]
+  },
+  {
+    "id": "wlab-40-event-rules",
+    "tabs": [
+      "volunteerlog.example Heron Day steward availability",
+      "votegrid.example Community seed library ballot",
+      "photowell.example Heron Day photo gallery",
+      "draftloft.example Cider Fair site plan",
+      "accessdesk.example Public holiday opening hours",
+      "presspond.example Heron Day news coverage",
+      "volunteerlog.example Lantern Regatta marshal shifts",
+      "draftloft.example How to change a document owner",
+      "duskdesk.example Weekend reading",
+      "carrylot.example Lantern Regatta ticket office",
+      "eventwork.example Heron Day parking layout",
+      "volunteerlog.example Cider Fair volunteer rota",
+      "tallclock.example Time zone converter",
+      "archivewood.example Street lamp design catalogue",
+      "seedfold.example Getting started with parsley",
+      "draftloft.example Heron Day volunteer briefing",
+      "carrylot.example Heron Day entrance passes",
+      "soundcheck.example Lantern Regatta announcer playlist",
+      "tramline.example Live escalator closures",
+      "drumroll.example Heron Day concert reviews",
+      "oaklease.example Renew a tool hire",
+      "draftloft.example Lantern Regatta volunteer check-in",
+      "barnclub.example Cider Fair volunteer training",
+      "deskflow.example Keyboard shortcuts",
+      "presspond.example Lantern Regatta final race results",
+      "wireglass.example How to polish a brass handrail",
+      "hardcover.example Saved reading list",
+      "shelfcast.example Comedy hour",
+      "windowplant.example Cactus varieties",
+      "fairlight.example Heron Day badge designs",
+      "mirrorpost.example Inbox",
+      "volunteerlog.example Sign out",
+      "eventwork.example Heron Day steward assignments",
+      "draftloft.example Cider Fair steward meeting",
+      "valleyframe.example Lantern Regatta souvenir prints",
+      "carrylot.example Heron Day ticket refund",
+      "eventwork.example Lantern Regatta marshal briefing",
+      "picnicpaper.example How to fold paper napkins",
+      "draftloft.example Volunteer sign-up sheet",
+      "tideboard.example Lantern Regatta race times"
+    ],
+    "groups": [
+      [
+        1,
+        16,
+        33
+      ],
+      [
+        7,
+        22,
+        37
+      ]
+    ],
+    "fresh": [
+      33,
+      36,
+      37,
+      39,
+      40
+    ],
+    "preferences": "Group volunteer work for Heron Day and the Lantern Regatta separately. Include stewards and marshals. Leave everything else loose.",
+    "free": [
+      11,
+      30,
+      39
+    ]
+  },
+  {
+    "id": "wlab-41-hosts-only",
+    "tabs": [
+      "cloverbench.example Read the assembly guide",
+      "silverbolt.example Chest latch dimensions",
+      "horizoncast.example Local news bulletin",
+      "blankloom.example An introduction to drawing",
+      "notewood.example Camp stove shopping list",
+      "cavefern.example Getting started with pencil drawing",
+      "bramblemill.example Flour by the sack",
+      "softword.example Saved stories",
+      "claycup.example Basket",
+      "picketpress.example Print a sample page",
+      "saltstory.example Candle care",
+      "tidyturn.example Track my courier",
+      "blankloom.example Graphite pencils by hardness",
+      "graintrade.example Compare flour prices",
+      "inkband.example Campaign posters",
+      "candlehut.example Candle care",
+      "clearpitch.example Match schedule",
+      "shoreworks.example Camp stove comparison",
+      "haygate.example Yard sale calendar",
+      "notewood.example Notes from the trade fair",
+      "cavefern.example Paper sizes",
+      "rockspade.example Garden forks",
+      "silverbolt.example Latches for a cedar chest",
+      "plumtray.example Easter cake ideas",
+      "shadefalls.example Fountain pen ink",
+      "graintrade.example Wholesale flour",
+      "westhold.example Car park opening hours",
+      "storywisp.example Podcast transcripts",
+      "crowdmark.example Help centre",
+      "weftbox.example Print a sample page",
+      "quickglass.example Compare mirrors",
+      "blankloom.example Sign in",
+      "shoepress.example Resoling a hiking boot",
+      "searoom.example Mussel soup",
+      "brightline.example Reading a station clock",
+      "stillgame.example Daily challenge",
+      "silverbolt.example Store locator",
+      "cloverbench.example Contact support",
+      "hemptray.example Candle care",
+      "notewood.example Camp stove fuel",
+      "picketpress.example Document history"
+    ],
+    "groups": [
+      [
+        1,
+        38
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Print desk",
+        "sites": [
+          "picketpress.example"
+        ],
+        "join": [
+          10,
+          41
+        ]
+      },
+      {
+        "name": "Chest repair",
+        "sites": [
+          "silverbolt.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      38,
+      39,
+      40,
+      41
+    ],
+    "titles": false,
+    "preferences": "Match exact sites only. Reuse a group if its site matches. Leave notewood.example alone."
+  },
+  {
+    "id": "wlab-64-many-projects",
+    "tabs": [
+      "wheelhouse.example Brakes rub on the Wisp cargo trike after a wheel change",
+      "feastink.example Rhubarb galette with a rye crust",
+      "daymark.example Start a new calendar",
+      "cricketshop.example Choosing a willow cricket bat for damp pitches",
+      "starshed.example Replacement motor for the Rilltop observatory dome",
+      "caneclass.example Swing dance workshop at the Old Kiln",
+      "threadline.example A sashiko pattern for mending worn denim knees",
+      "readerway.example Top essays this week",
+      "moortrack.example Woolfell ridge walk from the old quarry",
+      "devnotebook.example Thimble shop cart loses items when switching currency",
+      "nightlens.example Camera trap results from the Hollow Tree moth survey",
+      "brassbar.example Cartridge for a dripping Fernline bath tap",
+      "cardtable.example Rules for a three-player trick taking game",
+      "pedalchat.example How to centre the front brakes on a Wisp trike",
+      "rainbar.example Old Kiln roof restoration grant application",
+      "crumbboard.example Avoid a soggy bottom on a rhubarb galette",
+      "wicketwire.example Knocking in a new willow cricket bat",
+      "swiftbox.example Inbox",
+      "rotationlab.example Rilltop dome motor stops halfway through a turn",
+      "papertrails.example Woolfell ridge trail contours and steep sections",
+      "issuehouse.example Thimble currency switch clears the shopping basket",
+      "classpassage.example Old Kiln swing workshop registration",
+      "atticpost.example A history of village telephone exchanges",
+      "sharedleaf.example Old Kiln dates",
+      "plumberpages.example Fernline tap leaks from under the bath mixer handle",
+      "needlehill.example How long should a sashiko stitch be on a denim patch?",
+      "fieldboard.example Volunteer rota for the Hollow Tree moth count",
+      "kilnworks.example Photographs of storm damage to the Old Kiln roof",
+      "doorledger.example Library renewals",
+      "wheelhouse.example Wisp cargo trike brake cable routing diagram",
+      "flourbench.example How fine to mill rye for rhubarb galette dough",
+      "tanglebox.example Match results from the national curling final",
+      "greengrip.example Oil and wax for a new willow cricket bat",
+      "bootroom.example Water stops along the Woolfell ridge walk",
+      "starshed.example Rilltop observatory dome motor wiring diagram",
+      "crumbmail.example Shipping updates",
+      "danceyard.example Partner rotation at the Old Kiln swing dance class",
+      "devnotebook.example Persist cart contents when changing Thimble store currency",
+      "forestpin.example Where to set light traps for the Hollow Tree moth survey",
+      "windflower.example Weekend weather for the harbour",
+      "patchday.example Sashiko thread weight for a torn denim knee",
+      "roofline.example Old Kiln reroofing tender documents",
+      "sunpocket.example Magazine subscription options",
+      "tapworks.example Removing the cartridge from a Fernline bath mixer",
+      "creaseplace.example Willow cricket bat preparation before the first match",
+      "choirbench.example New choral arrangements",
+      "feastink.example Baking temperatures for a rye and rhubarb galette",
+      "partsport.example Replacement brake pads for the Wisp cargo trike",
+      "taskhouse.example Approve the new drive motor for the Rilltop dome",
+      "vidroom.example Continue watching",
+      "moortrack.example Woolfell ridge footpath diversion by the quarry",
+      "turnstile.example Regression checks for the Thimble cart currency bug",
+      "fieldboard.example Hollow Tree moth survey species checklist",
+      "seaglass.example How to hang a framed poster with no nails",
+      "swingfloor.example Old Kiln swing workshop timetable",
+      "kilnworks.example Proposed slate samples for the Old Kiln roof",
+      "mendbasket.example Choosing a denim backing patch for sashiko repairs",
+      "playwire.example Portable speakers compared",
+      "brassbar.example Fernline bath tap cartridge installation video",
+      "sharedleaf.example Parts to pick up",
+      "juneberry.example How to prune a plum tree in midsummer",
+      "pedalchat.example Adjust both front brake callipers on a Wisp trike",
+      "draftfold.example Templates for a two-page leaflet",
+      "wheelhouse.example Wisp cargo trike front brake adjustment after replacing a wheel"
+    ],
+    "groups": [
+      [
+        1,
+        14,
+        30,
+        48,
+        62,
+        64
+      ],
+      [
+        2,
+        16,
+        31,
+        47
+      ],
+      [
+        4,
+        17,
+        33,
+        45
+      ],
+      [
+        5,
+        19,
+        35,
+        49
+      ],
+      [
+        6,
+        22,
+        37,
+        55
+      ],
+      [
+        7,
+        26,
+        41,
+        57
+      ],
+      [
+        9,
+        20,
+        34,
+        51
+      ],
+      [
+        10,
+        21,
+        38,
+        52
+      ],
+      [
+        11,
+        27,
+        39,
+        53
+      ],
+      [
+        12,
+        25,
+        44,
+        59
+      ],
+      [
+        15,
+        28,
+        42,
+        56
+      ]
+    ],
+    "free": [
+      24,
+      60
+    ]
+  },
+  {
+    "id": "wlab-64-late-joins",
+    "tabs": [
+      "brownrush.example Mapping cattails in Pippin Pond",
+      "alleywalk.example Moving the Saturday ceramics class to a bigger studio",
+      "hatchlist.example Book the repair bench",
+      "daycrest.example A closer look at the clock in the old exchange",
+      "corkbay.example Sizing a cork mat for a round table",
+      "tourfold.example Weekend steam train to Far Tor",
+      "greenhill.example The potter's checklist for a first ceramics class",
+      "cinderblock.example Delivery slots",
+      "draftnest.example Alder Street mural budget",
+      "tileprint.example Planning a two-colour risograph poster",
+      "shoalmail.example Mailbox storage usage",
+      "earthbowl.example Wait list for the Saturday ceramics class",
+      "tinyleaf.example Inviting hoverflies into a garden",
+      "gluepress.example How to keep a cork table mat from curling",
+      "carrydesk.example Luggage space on the Far Tor steam special",
+      "draftnest.example Alder Street mural paint samples",
+      "voicevault.example Quayside radio archive reel index",
+      "pickboard.example Getting a bookcase around a tight corner",
+      "softfold.example Choosing ink for a two-colour risograph poster",
+      "gardenplate.example The best hoverfly plants for a small plot",
+      "beamstore.example Short shelf brackets and fixings",
+      "tunnelpass.example Far Tor steam train departure board",
+      "paintshed.example Alder Street mural volunteer shifts",
+      "fourcorners.example Bookcase dimensions and shelf spacing",
+      "frosthill.example Winter football fixtures",
+      "spoonseal.example Return a missing spoon to a cutlery set",
+      "summerhay.example Laundry symbols explained",
+      "greensky.example Choosing a fabric for a picnic canopy",
+      "loftlab.example Adjust the focus on a slide projector",
+      "birdcab.example Notes on the old exchange clock",
+      "reedshack.example Finding a replacement head joint for a Hushwood alto flute",
+      "vinewire.example Can hoverflies see flower patterns from far away?",
+      "goldbook.example Return to my loans",
+      "gelprints.example Registration tips for a two-colour risograph print run",
+      "brightpost.example Inbox",
+      "chairside.example Measuring the landing before moving a large bookcase",
+      "saltwater.example Where to launch a dinghy at low tide",
+      "greenhill.example Ceramics studio availability on Saturdays",
+      "stitchbench.example Picnic canopy sewing pattern",
+      "repairclub.example Replacing a slide projector lens",
+      "huntboard.example A guide to the moths of the high moor",
+      "sparetin.example Clock maintenance log for the old exchange",
+      "velvetstool.example Picnic canopy guy lines",
+      "meadowlamp.example How to tell a hoverfly from a wasp",
+      "posttray.example My subscriptions",
+      "reedmap.example Pippin Pond cattail survey recording sheet",
+      "trekcart.example Tickets for the Far Tor steam excursion",
+      "seagarden.example Noticeboard",
+      "inkbucket.example Alder Street mural paint quantities",
+      "cabindesk.example Register a parcel return",
+      "dustytrail.example Are the moor paths open in winter?",
+      "foilwork.example Finishing the edges of a cork table mat",
+      "dropcanvas.example How to sew a dry bag",
+      "quartzeye.example Finding a belt for a slide projector",
+      "plumletter.example Review of the spring ceramics show",
+      "craftwave.example Riso poster sample pack",
+      "valleyglass.example Moorland moth identification guide",
+      "sunnycar.example Picnic canopy repair tape",
+      "groundball.example Rules for indoor bowls",
+      "soundreel.example Digitising the Quayside radio archive reels",
+      "nightboard.example Ice rink skate hire prices",
+      "flutehouse.example Hushwood alto flute headjoint sizes and stock",
+      "trackfolio.example Easel Run orienteering maps for the long course",
+      "brownrush.example Add the last cattail plots to the Pippin Pond survey map"
+    ],
+    "groups": [
+      [
+        31,
+        62
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Bookbinding",
+        "sites": [
+          "foldstitch.example",
+          "endpaperbay.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Quayside radio archive",
+        "sites": [
+          "voicevault.example",
+          "soundreel.example"
+        ],
+        "join": [
+          17,
+          60
+        ]
+      },
+      {
+        "name": "Ceiling plaster",
+        "sites": [
+          "skimcoatshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tidal power",
+        "sites": [
+          "turbineyard.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Hurdle drills",
+        "sites": [
+          "stridebench.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chair caning",
+        "sites": [
+          "wovenback.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bee hotels",
+        "sites": [
+          "solitarynest.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Harpsichords",
+        "sites": [
+          "quillkeys.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Public fountains",
+        "sites": [
+          "spoutwalk.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Toy railways",
+        "sites": [
+          "littlelocos.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Weaving looms",
+        "sites": [
+          "heddleshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pepper varieties",
+        "sites": [
+          "hotpodseed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Runway markings",
+        "sites": [
+          "taxiwayguide.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Radio plays",
+        "sites": [
+          "scriptwaves.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stained glass",
+        "sites": [
+          "leadlightworks.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chess openings",
+        "sites": [
+          "pawnlibrary.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Silent film",
+        "sites": [
+          "reelcabinet.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Street food",
+        "sites": [
+          "marketbites.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Alder Street mural",
+        "sites": [
+          "draftnest.example",
+          "paintshed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Stone arches",
+        "sites": [
+          "voussoirpress.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tea ceramics",
+        "sites": [
+          "teacupindex.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Swim lanes",
+        "sites": [
+          "poolclock.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Watch springs",
+        "sites": [
+          "tickworkshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Soap moulds",
+        "sites": [
+          "lathertools.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Laser cutters",
+        "sites": [
+          "beamcutters.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Attic insulation",
+        "sites": [
+          "warmloft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Glider flights",
+        "sites": [
+          "ridgepilots.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Curtain tracks",
+        "sites": [
+          "drawcords.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sundials",
+        "sites": [
+          "noonshadows.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Arcade cabinets",
+        "sites": [
+          "joystickbarn.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cloud formations",
+        "sites": [
+          "sketchthesky.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Desktop fonts",
+        "sites": [
+          "seriffoundry.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Canoe paddles",
+        "sites": [
+          "bladeandshaft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Local elections",
+        "sites": [
+          "ballotroom.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tennis ladders",
+        "sites": [
+          "racketleague.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Field mushrooms",
+        "sites": [
+          "sporetrails.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rain barrels",
+        "sites": [
+          "gutterstore.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Easel Run orienteering",
+        "sites": [
+          "trackfolio.example"
+        ],
+        "join": [
+          63
+        ]
+      },
+      {
+        "name": "Mosaic tiles",
+        "sites": [
+          "tinygrout.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pippin Pond cattails",
+        "sites": [
+          "brownrush.example",
+          "reedmap.example"
+        ],
+        "join": [
+          1,
+          46,
+          64
+        ]
+      }
+    ],
+    "fresh": [
+      60,
+      61,
+      62,
+      63,
+      64
+    ]
+  }
+]

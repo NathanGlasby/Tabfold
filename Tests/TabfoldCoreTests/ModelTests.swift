@@ -188,6 +188,66 @@ struct ModelTests {
         #expect(await b.writes.isEmpty)
     }
 
+    @Test func aFallbackNeedsTheSameVisibleProfileAndReadyPages() async {
+        enum Change: CaseIterable { case profile, window, video, busy, container, navigation, hiddenSibling }
+        for change in Change.allCases {
+            let b = FakeBrowser(space(2)), c = Clock()
+            let m = CounterModel(effect: {
+                var original = space(6)
+                switch change {
+                case .profile:
+                    // Every profile in the focused window carries the same focused flag.
+                    original.shown = false
+                    var other = space(2)
+                    other.profile = "p2"
+                    await b.replace(original, others: [other])
+                case .window:
+                    original.focused = false
+                    var other = space(2)
+                    other.window = "w2"
+                    await b.replace(original, others: [other])
+                case .video: await b.ready(Readiness(.playing))
+                case .busy: await b.ready(Readiness(unavailable: ["t5"]))
+                case .container: await b.ready(Readiness(separate: ["t5"]))
+                case .navigation: await b.turnPage("t5")
+                case .hiddenSibling:
+                    var other = space(2)
+                    other.profile = "p2"
+                    other.shown = false
+                    await b.replace(other, others: [original])
+                }
+            })
+            let app = organizer(b, m, c, initial: everyone())
+            await m.fail(limit, only: .luna)
+            await app.check(.refresh) { present }
+            await b.replace(space(6))
+            await app.check(.refresh) { present }
+            c.seconds = 60
+            await app.check(.automatic) { present }
+            let expected: [Model] = change == .hiddenSibling ? [.luna, sol] : [.luna]
+            #expect(await m.asked == expected, "\(change)")
+            #expect(app.memory.attempts.count == expected.count)
+            #expect(await b.writes.isEmpty)
+        }
+    }
+
+    @Test func changingTheModelChainStopsAFallbackAlreadyInProgress() async {
+        @MainActor final class Box { weak var app: Organizer? }
+        for change in [{ $0.first = astra }, { $0.second = nil }, { $0.usesAppleIntelligence = false }]
+            as [@Sendable (inout TabfoldCore.Settings) -> Void] {
+            let box = Box()
+            let m = CounterModel(effect: { await MainActor.run { _ = box.app?.configure(change) } })
+            let app = organizer(FakeBrowser(space(4)), m, initial: everyone())
+            box.app = app
+            await m.fail(limit, only: .luna)
+            await app.check(.manual) { present }
+            #expect(await m.asked == [.luna])
+            #expect(app.memory.attempts.count == 1 && app.memory.retryAfter == nil)
+            #expect(app.memory.history.first?.message == "Stopped before Luna answered")
+            #expect(app.helper == nil)
+        }
+    }
+
     @Test func aPauseOrANewWishEndsTheRound() async {
         for change in [{ $0.enabled = false }, { $0.preferences = "Work apart" }] as [@Sendable (inout TabfoldCore.Settings) -> Void] {
             final class Box: @unchecked Sendable { weak var app: Organizer? }
@@ -232,6 +292,27 @@ struct ModelTests {
 
     // MARK: Apple Intelligence
 
+    @Test func appleOnlyDisclosureMatchesTheFirstOnDeviceBatch() async throws {
+        let browser = FakeBrowser(space(80)), model = CounterModel()
+        let app = organizer(browser, model)
+        app.configure { $0.method = .apple }
+        await app.check(.refresh) { present }
+        await browser.replace(space(83))
+        await browser.ready(Readiness(unavailable: ["t82"], separate: ["t83"]))
+        await app.check(.refresh) { present }
+        let disclosure = try #require(app.request)
+        #expect(disclosure.tabs.count == 40)
+        #expect(disclosure.tabs.last?.site == "site81.example")
+        await app.check(.manual) { present }
+        let actual = try #require(await model.reviews.first)
+        _ = try await AppleIntelligence.fit(actual) { @Sendable part in
+            #expect(part.request == disclosure)
+            return Answer(groups: [])
+        }
+        app.configure { $0.method = .chatGPT; $0.usesAppleIntelligence = true }
+        #expect(app.request?.tabs.count == 64)
+    }
+
     /// It has room for fewer tabs. The new ones are why it was asked, and its numbers have to fit the whole list again.
     @Test nonisolated func newTabsComeFirstWhenNotEverythingFits() async throws {
         let all = space(60)
@@ -249,6 +330,54 @@ struct ModelTests {
         await #expect(throws: TabfoldError.model("These tabs are too much for Apple Intelligence.", wait: 3600)) {
             try await AppleIntelligence.fit(review) { _ in nil }
         }
+    }
+
+    @Test func onlyTabfoldCanAssignCoverage() throws {
+        let data = Data(#"{"groups":[],"covered":["t1","t2"]}"#.utf8)
+        var answer = try JSONDecoder().decode(Answer.self, from: data)
+        #expect(answer.covered == nil)
+        answer.covered = ["t1"]
+        #expect(try !String(decoding: JSONEncoder().encode(answer), as: UTF8.self).contains("t1"))
+    }
+
+    /// A successful on-device answer can cover fewer tabs than the failed cloud attempts.
+    private struct SmallModel: Classifier {
+        func suggest(_ review: Review, by model: Model, patience: TimeInterval) async throws -> Answer {
+            guard model == .apple else { throw limit }
+            return try await AppleIntelligence.fit(review, limit: 5) { part in
+                let numbers = part.tabs.indices.filter { ["t8", "t9"].contains(part.tabs[$0].id) }.map { $0 + 1 }
+                return Answer(groups: numbers.count == 2 ? [.init(name: "Trip", tabs: numbers)] : [])
+            }
+        }
+    }
+
+    @Test func partialAppleAnswerLeavesTheRestQueued() async {
+        let b = FakeBrowser(space(2)), c = Clock()
+        let app = Organizer(browser: b, classifier: SmallModel(), store: nil, initial: everyone(), now: { c.now })
+        await app.check(.refresh) { present }
+        await b.replace(space(9))
+        await app.check(.refresh) { present }
+        c.seconds = 60
+        await app.check(.automatic) { present }
+        #expect(app.helper == .apple)
+        let pending = app.memory.watches[space(9).key]?.pending ?? [:]
+        #expect(Set(pending.keys) == ["t8", "t9"])
+        #expect(await b.writes.isEmpty)
+        c.seconds = 3700
+        await app.check(.automatic) { present }
+        #expect(await b.live.groups.first?.members == ["t8", "t9"])
+        #expect(app.pending == 0)
+    }
+
+    @Test func nextManualRequestCoversPagesThatDidNotFit() async {
+        let b = FakeBrowser(space(9)), c = Clock()
+        let app = Organizer(browser: b, classifier: SmallModel(), store: nil, initial: everyone(), now: { c.now })
+        await app.check(.manual) { present }
+        #expect(app.note == "Apple Intelligence found no clear matches among 5 tabs. 4 more tabs didn’t fit into this request. Organize again to include them.")
+        c.seconds = 30
+        await app.check(.manual) { present }
+        #expect(await b.live.groups.first?.members == ["t8", "t9"])
+        #expect(app.note?.contains("didn’t fit") != true)
     }
 
     @Test func itGetsNothingTheOthersWouldNotGet() {

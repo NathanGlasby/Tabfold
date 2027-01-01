@@ -6,6 +6,21 @@ import Testing
 /// and everything else has to stay readable.
 @Suite("Titles")
 struct TitleTests {
+    @Test func shortTitlesGetExactlyTheSamePrivacyFilter() {
+        let words = ["guide", "title", "a", "Go2", "AB12345", "a123456", "X4", "1234567890", "345", "2027", "a000",
+                     "Code", "verification", "OTP", "PIN", "Bearer", "BEARER", "AbCdE456", "password", "secret",
+                     "abc1234567", "A1AbCdEfGhIjKLMN", "ABABabcABCabcABCABCabcABabcABC", "order", "tab123?",
+                     "x@example.test", "hello.example/path", "x:\u{200B}", "09", "１１", "café", "file:///a", "work", "42"]
+        for (index, word) in words.enumerated() {
+            for (other, tail) in words.enumerated() {
+                let separator = [" ", " | ", "=", "-", ",", ":", "   ", ""][(index + other) % 8]
+                let title = word + separator + tail
+                let full = Privacy.redacted(title).split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
+                #expect(Privacy.trim(title) == String(full.prefix(80)))
+            }
+        }
+    }
+
     @Test func numbersThatBelongToSomeoneGo() {
         for number in ["+27 82 555 0134", "+27825550134", "082 555 0134", "(021) 555-0134", "+1 (415) 555-0132", "415.555.0132", "0049 30 90 18 20",
                        "+49 (0)30 901820", "030/901820-15", "030 – 90 18 20 15", "+33 6 12 34 56 78", "+45 12 34 56 78", "2026-12-25 082 555 0134",

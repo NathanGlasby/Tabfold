@@ -40,6 +40,28 @@ private final class GhostWindow: NSWindow {
 
 @Suite("Window", .serialized, .timeLimit(.minutes(1))) @MainActor
 struct WindowTests {
+    @Test func findBySiteThenSwitchWithTheKeyboard() async throws {
+        let sample = await Sample.withBread()
+        let runtime = sample.runtime
+        runtime.find()
+        #expect(runtime.finding)
+        let window = GhostWindow(contentViewController: NSHostingController(rootView: FindTabSheet(runtime: runtime)))
+        window.alphaValue = 0
+        window.ignoresMouseEvents = true
+        window.setFrameOrigin(NSPoint(x: -6000, y: -6000))
+        window.orderBack(nil)
+        window.becomeKey()
+        defer { window.orderOut(nil); runtime.stop() }
+        await GhostWindow.pause()
+        try #require(window.editor != nil)
+        await window.press("breadtime")
+        #expect(window.editor?.string == "breadtime")
+        await window.press("\u{F701}", code: 125, [.function, .numericPad])
+        await window.press("\r", code: 36)
+        #expect(!runtime.finding)
+        #expect(await sample.browser.space.active == "f")
+    }
+
     @Test func theTitleNamesThePane() async throws {
         let runtime = await Sample.scene(.news).runtime
         let window = await GhostWindow.open(runtime)
@@ -130,6 +152,7 @@ struct WindowTests {
         let edit = try #require(NSApp.mainMenu?.item(withTitle: "Edit")?.submenu), view = try #require(NSApp.mainMenu?.item(withTitle: "View")?.submenu)
         #expect(view.item(withTitle: "Organize Now")?.keyEquivalent == "\r")
         #expect(view.item(withTitle: "Refresh")?.keyEquivalent == "r")
+        #expect(view.item(withTitle: "Find a Tab…")?.keyEquivalent == "f")
         // ⌘Z undoes a grouping only where the person can see it.
         let undo = try #require(edit.item(withTitle: "Undo"))
         app.pane = .activity

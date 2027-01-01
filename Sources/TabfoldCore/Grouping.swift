@@ -13,10 +13,38 @@ public struct Suggestion: Codable, Equatable, Sendable {
 
 public struct Answer: Codable, Equatable, Sendable {
     public var groups: [Suggestion]
+    /// Only the local adapter knows when it had to shrink a request.
+    /// A model's JSON cannot declare that it looked at other tabs.
+    var covered: Set<String>?
+    private enum CodingKeys: String, CodingKey { case groups }
     public init(groups: [Suggestion]) { self.groups = groups }
 }
 
+/// Compute both spellings once per name. A full sidebar can have hundreds of groups,
+/// and folding every pair of names again for each suggestion held up the main thread.
+private struct GroupName {
+    let exact: String
+    let plain: String
+    private static let kept = CharacterSet.alphanumerics.union(.init(charactersIn: "+#&"))
+
+    init(_ raw: String) {
+        // Ignore the invisible parts of emoji, even for an exact match.
+        exact = String(String.UnicodeScalarView(raw.unicodeScalars.filter {
+            !$0.properties.isVariationSelector && $0.properties.generalCategory != .enclosingMark && !["\u{200C}", "\u{200D}"].contains($0)
+        })).lowercased()
+        // A model may drop an emoji or straighten a quote when it copies a name.
+        let folded = exact.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+        plain = String(String.UnicodeScalarView(folded.unicodeScalars.map { Self.kept.contains($0) ? $0 : " " }))
+            .split(separator: " ").joined(separator: " ")
+    }
+
+    func matches(_ other: GroupName) -> Bool {
+        exact == other.exact || (!plain.isEmpty && plain == other.plain)
+    }
+}
+
 public struct Review: Sendable {
+    static func sameName(_ a: String, _ b: String) -> Bool { GroupName(a).matches(GroupName(b)) }
     public var space: Space
     public var tabs: [Tab]
     public var fresh: Set<String>
@@ -24,6 +52,8 @@ public struct Review: Sendable {
     public var shareTitles: Bool
     /// What the person asked the model to keep in mind, in their own words.
     public var preferences: String
+    /// Local scheduling information. It never goes to a model.
+    var previousLooks: [String: Date] = [:]
 
     public init(space: Space, tabs: [Tab], fresh: Set<String>, trigger: Trigger, shareTitles: Bool,
                 preferences: String = "") {
@@ -36,7 +66,8 @@ public struct Review: Sendable {
     }
 
     public var ids: Set<String> { Set(tabs.map(\.id)) }
-    public var available: [TabGroup] { Array(space.destinations.prefix(40)) }
+    static let destinationLimit = 40
+    public var available: [TabGroup] { Array(space.destinations.prefix(Self.destinationLimit)) }
 
     /// Everything a model is told about the browser. The Privacy pane shows this same value.
     public struct Request: Encodable, Equatable, Sendable {
@@ -56,7 +87,7 @@ public struct Review: Sendable {
 
     public var request: Request {
         Request(tabs: tabs.enumerated().map { index, tab in
-            Request.Page(number: index + 1, site: tab.site, title: shareTitles ? Privacy.trim(tab.title) : nil,
+            Request.Page(number: index + 1, site: tab.site, title: shareTitles ? Privacy.modelTitle(tab.title) : nil,
                          fresh: trigger == .manual || fresh.contains(tab.id))
         }, existing: available.map { Request.Existing(name: $0.offered, sites: $0.sites) })
     }
@@ -116,71 +147,67 @@ public struct Review: Sendable {
             name = String(head[..<(head.lastIndex(of: " ") ?? head.index(before: head.endIndex))])
         }
         name = name.trimmingCharacters(in: .init(charactersIn: " -–:,/&"))
-        let plain = plainName(name)
+        let plain = GroupName(name).plain
         let empty = ["misc", "other", "others", "more", "uncategorized", "general", "various",
                      "miscellaneous", "ungrouped", "tabs", "browsing", "web", "new group"]
-        if empty.contains(plain) && !" \(plainName(wishes)) ".contains(" \(plain) ") { return nil }
+        if empty.contains(plain) && !" \(GroupName(wishes).plain) ".contains(" \(plain) ") { return nil }
         // With a wish for it, a year or a symbol will do as a name.
         let says = wishes.isEmpty ? name.contains(where: \.isLetter)
             : name.unicodeScalars.contains { CharacterSet.alphanumerics.contains($0) || ($0.properties.isEmoji && !$0.isASCII) }
         return says ? name : nil
     }
 
-    /// A name without the invisible parts of its emoji.
-    private static func bare(_ raw: String) -> String {
-        String(String.UnicodeScalarView(raw.unicodeScalars.filter {
-            !$0.properties.isVariationSelector && $0.properties.generalCategory != .enclosingMark && !["\u{200C}", "\u{200D}"].contains($0)
-        })).lowercased()
-    }
-
-    /// The letters and digits of a name. A model may drop an emoji or straighten a quote when it copies one.
-    static func plainName(_ raw: String) -> String {
-        let folded = bare(raw).folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
-        let kept = CharacterSet.alphanumerics.union(.init(charactersIn: "+#&"))
-        return String(String.UnicodeScalarView(folded.unicodeScalars.map { kept.contains($0) ? $0 : " " }))
-            .split(separator: " ").joined(separator: " ")
-    }
-
-    static func sameName(_ one: String, _ two: String) -> Bool {
-        if bare(one) == bare(two) { return true }
-        let plain = plainName(one)
-        return !plain.isEmpty && plain == plainName(two)
-    }
-
-    /// The groups this name can stand for. An exact match beats a loose one.
-    private func matches(_ name: String) -> [TabGroup] {
-        let known = space.groups.filter { Self.sameName($0.name, name) || Self.sameName($0.offered, name) }
-        let exact = known.filter { Self.bare($0.name) == Self.bare(name) || Self.bare($0.offered) == Self.bare(name) }
-        return exact.isEmpty ? known : exact
-    }
-
     /// The model provides labels and small integers. It cannot choose an Ardia
     /// operation, specify a browser identifier or add command-line arguments.
     public func plan(_ answer: Answer) -> Plan {
+        plan(for: answer.groups.prefix(32), destinations: available)
+    }
+
+    /// Local rules can reference a destination beyond the model's request.
+    /// Both paths still validate every name and move against this sidebar.
+    func plan(for suggestions: ArraySlice<Suggestion>, destinations: [TabGroup]) -> Plan {
+        let fresh = trigger == .manual ? nil : self.fresh
+        guard !suggestions.isEmpty else { return Plan(before: space, moves: [], fresh: fresh) }
+        let groups = space.groups.map { group in
+            let name = GroupName(group.name)
+            let offered = group.name == group.offered ? name : GroupName(group.offered)
+            return (group: group, name: name, offered: offered)
+        }
+        // An exact match beats a loose one. Either spelling can identify the same group.
+        func matches(_ name: GroupName) -> [TabGroup] {
+            let exact = groups.filter { $0.name.exact == name.exact || $0.offered.exact == name.exact }
+            if !exact.isEmpty { return exact.map(\.group) }
+            return groups.filter { $0.name.matches(name) || $0.offered.matches(name) }.map(\.group)
+        }
         var picked = Set<Int>()
-        var moves: [Move] = []
-        for group in answer.groups.prefix(32) {
+        var moves: [(move: Move, name: GroupName)] = []
+        for group in suggestions {
             var name = group.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            var known = matches(name)
+            var spelling = GroupName(name)
+            var known = matches(spelling)
             if known.isEmpty {
                 guard let tidy = Self.tidyName(name, wishes: preferences) else { continue }
-                name = tidy
-                known = matches(tidy)
+                if !tidy.utf8.elementsEqual(name.utf8) {
+                    name = tidy
+                    spelling = GroupName(tidy)
+                    known = matches(spelling)
+                }
             }
             // Two groups with one name, or one Tabfold can't add to, leave no safe place for these tabs.
-            let destination = known.count == 1 ? available.first { $0.id == known[0].id } : nil
+            let destination = known.count == 1 ? destinations.first { $0.id == known[0].id } : nil
             guard destination != nil || known.isEmpty else { continue }
             // One number that is out of range or used twice doesn't spoil the rest of the answer.
             let numbers = group.tabs.filter { $0 > 0 && $0 <= tabs.count && picked.insert($0).inserted }.sorted()
             let ids = numbers.map { tabs[$0-1].id }
-            if let index = moves.firstIndex(where: { $0.target == destination?.id && (destination != nil || Self.sameName($0.name, name)) }) {
-                moves[index].ids += ids
+            if let index = moves.firstIndex(where: { $0.move.target == destination?.id && (destination != nil || $0.name.matches(spelling)) }) {
+                moves[index].move.ids += ids
             } else if !ids.isEmpty {
-                moves.append(Move(name: destination?.name ?? name, ids: ids, target: destination?.id, icon: group.icon))
+                let move = Move(name: destination?.name ?? name, ids: ids, target: destination?.id, icon: group.icon)
+                moves.append((move, spelling))
             }
         }
         // The same rules apply now and again just before the tabs move.
-        let plan = Plan(before: space, moves: moves, fresh: trigger == .manual ? nil : fresh)
+        let plan = Plan(before: space, moves: moves.map(\.move), fresh: fresh)
         return plan.fitted(to: space) ?? Plan(before: space, moves: [], fresh: plan.fresh)
     }
 }
@@ -239,13 +266,13 @@ public struct Plan: Sendable {
 
     public var operations: [BrowserOperation] { operations(colored: false) }
 
-    public func operations(colored: Bool) -> [BrowserOperation] {
+    public func operations(colored: Bool, updateIcons: Bool = true) -> [BrowserOperation] {
         let ordered = moves.sorted { (before.order.firstIndex(of: $0.ids[0]) ?? 0) < (before.order.firstIndex(of: $1.ids[0]) ?? 0) }
         let moving = ids
         var updates: [BrowserOperation] = []
         let placements: [BrowserOperation] = ordered.map { move in
             if let target = move.target {
-                if before.groups.first(where: { $0.id == target })?.icon == .standard {
+                if updateIcons, before.groups.first(where: { $0.id == target })?.icon == .standard {
                     updates.append(.setIcon(group: target, icon: move.icon))
                 }
                 return .move(tabs: move.ids, group: target)
@@ -263,24 +290,28 @@ public struct Plan: Sendable {
     /// browsing meanwhile. A tab that closed, moved or went to another page is left out and the
     /// rest goes ahead. Returns nil when nothing worth doing remains.
     public func fitted(to live: Space) -> Plan? {
-        guard live.key == before.key, live.shown else { return nil }
+        guard !moves.isEmpty, live.key == before.key, live.shown else { return nil }
         let asked = Dictionary(before.tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let current = Dictionary(live.tabs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let destinations = live.destinations
+        let groups = moves.contains { $0.target == nil }
+            ? live.groups.map { (group: $0, name: GroupName($0.name)) } : []
         let result = moves.compactMap { move -> Move? in
             let ids = move.ids.filter { id in
                 guard let old = asked[id], let tab = current[id], tab.site == old.site else { return false }
                 // Many pages rewrite their own address. The same title means it's still the same page.
                 return tab.identity == old.identity || (!tab.title.isEmpty && tab.title == old.title)
             }
-            let named = live.groups.filter { Review.sameName($0.name, move.name) }
             let target: TabGroup?
             if let id = move.target {
-                target = live.destinations.first { $0.id == id && $0.name == move.name }
+                target = destinations.first { $0.id == id && $0.name == move.name }
                 guard target != nil else { return nil }
             } else {
                 // Someone may have made this very group while the model was thinking.
-                target = named.first
-                guard named.isEmpty || (named.count == 1 && live.destinations.contains { $0.id == target?.id }) else { return nil }
+                let name = GroupName(move.name)
+                let named = groups.filter { $0.name.matches(name) }
+                target = named.first?.group
+                guard named.isEmpty || (named.count == 1 && destinations.contains { $0.id == target?.id }) else { return nil }
             }
             guard ids.count >= (target == nil ? 2 : 1) else { return nil }
             if let fresh, fresh.isDisjoint(with: ids) { return nil }
@@ -333,10 +364,10 @@ public struct Plan: Sendable {
 
     /// Only check icons this plan was allowed to write. Missing icons must
     /// not prevent the user from undoing moves that did go through.
-    func iconsConfirmed(after: Space, receipt: UndoRecord) -> Bool {
+    func iconsConfirmed(after: Space, receipt: UndoRecord, updateIcons: Bool = true) -> Bool {
         moves.allSatisfy { move in
             if let target = move.target,
-               before.groups.first(where: { $0.id == target })?.icon != .standard { return true }
+               !updateIcons || before.groups.first(where: { $0.id == target })?.icon != .standard { return true }
             guard let tab = move.ids.first, let group = receipt.targets[tab] else { return false }
             return after.groups.first(where: { $0.id == group })?.icon == .custom(move.icon.ardiaValue)
         }
@@ -344,21 +375,20 @@ public struct Plan: Sendable {
 
     /// Ardia may have applied part of a batch if a tab vanished. Derive the
     /// actual undo set from the fresh sidebar, never from the proposed count.
-    public func receipt(after: Space, now: Date) -> UndoRecord? {
+    public func receipt(after: Space, now: Date, updateIcons: Bool = true) -> UndoRecord? {
         guard after.key == before.key else { return nil }
         var matched: [String: String] = [:]
         var addedIcons: [String: String] = [:]
         var names: [String] = []
         for move in moves {
             guard let result = after.groups.first(where: { g in
-                (move.target == nil ? !before.groups.contains(where: { $0.id == g.id }) : move.target == g.id)
-                    && g.name == move.name
+                g.name == move.name && (move.target == nil ? !before.groups.contains(where: { $0.id == g.id }) : move.target == g.id)
             }) else { continue }
             let placed = move.ids.filter { result.members.contains($0) }
             for id in placed { matched[id] = result.id }
             guard !placed.isEmpty else { continue }
             names.append(result.name)
-            if let target = move.target,
+            if updateIcons, let target = move.target,
                before.groups.first(where: { $0.id == target })?.icon == .standard,
                result.icon == .custom(move.icon.ardiaValue) {
                 addedIcons[target] = move.icon.ardiaValue
@@ -391,8 +421,18 @@ public struct UndoRecord: Codable, Sendable {
     /// The groups in that order that Tabfold had made itself, in earlier runs.
     var made: Set<String>?
 
-    /// Its line in the activity list may be missing.
-    func isSame(as other: UndoRecord) -> Bool { when == other.when && key == other.key }
+    /// Groups dragged out of the original window, keyed by group ID.
+    var windows: [String: String]?
+    /// Tabs Ardia was asked to put back, until a fresh sidebar shows the result.
+    var restoring: Set<String>?
+
+    func valid(at now: Date) -> Bool { now.timeIntervalSince(when) <= 7 * 86400 }
+
+    /// The saved clock only distinguishes seconds. Use the activity line when we have one.
+    func isSame(as other: UndoRecord) -> Bool {
+        if entry != nil || other.entry != nil { return entry == other.entry }
+        return when == other.when && key == other.key && targets == other.targets
+    }
 
     /// All the groups it knows to be Tabfold's own work.
     var ours: Set<String> { Set(targets.values).subtracting(order).union(made ?? []) }
@@ -402,11 +442,24 @@ public struct UndoRecord: Codable, Sendable {
         Set(current.groups.flatMap { group in group.members.filter { targets[$0] == group.id } })
     }
 
+    /// A tab can come back with a closed window. A tab we can see elsewhere has moved on.
+    func inClosedWindows(_ spaces: [Space]) -> Set<String> {
+        let open = Set(spaces.map(\.key))
+        var missing = Set(targets.compactMap { tab, group in open.contains(windows?[group] ?? key) ? nil : tab })
+        for space in spaces where !missing.isEmpty {
+            missing.subtract(space.order)
+            missing.subtract(space.memberIDs)
+            missing.subtract(space.fixed.map(\.id))
+        }
+        return missing
+    }
+
     /// A new name is the likeliest edit after a model picked one, so it doesn't stand in the way.
     public func restorable(in current: Space) -> [String] {
         let groups = current.groups.filter(\.ordinary)
         return order.filter { id in
-            guard let group = groups.first(where: { $0.id == targets[id] && $0.members.contains(id) }) else { return false }
+            guard let target = targets[id],
+                  let group = groups.first(where: { $0.id == target && $0.members.contains(id) }) else { return false }
             return group.tabs.first { $0.id == id }?.split != true
         }
     }
@@ -419,14 +472,17 @@ public struct UndoRecord: Codable, Sendable {
         let emptied = Set(current.groups.filter { eligible.isSuperset(of: $0.members) }.map(\.id))
         let place = places(with: current.groups, leaving: eligible)
         var rows = current.order
+        var positions = rows.map { emptied.contains($0) ? nil : place[$0] }
         var result: [BrowserOperation] = []
         for id in order.reversed() where eligible.contains(id) {
-            let gap = Self.gap(for: place[id]!, among: rows.map { emptied.contains($0) ? nil : place[$0] })
+            let gap = Self.gap(for: place[id]!, among: positions)
             let next = gap.flatMap { gap in rows[gap...].first { !emptied.contains($0) } }
             let previous = next == nil ? gap.flatMap { gap in rows[..<gap].last { !emptied.contains($0) } } : nil
             result.append(.restore(tab: id, before: next, after: previous))
             // With nothing to go by, Ardia puts the tab right after the group it leaves.
-            rows.insert(id, at: gap ?? rows.firstIndex(of: targets[id]!).map { $0 + 1 } ?? rows.count)
+            let index = gap ?? rows.firstIndex(of: targets[id]!).map { $0 + 1 } ?? rows.count
+            rows.insert(id, at: index)
+            positions.insert(emptied.contains(id) ? nil : place[id], at: index)
         }
         // Only undo our own icon on an existing group that still has the
         // tabs we're restoring. Respect a later change in Ardia's picker.
@@ -463,19 +519,30 @@ public struct UndoRecord: Codable, Sendable {
     /// The gap between rows that leaves the fewest of them on the wrong side of a tab. Rows that weren't there
     /// before have no place and don't count. Nil if none of them was.
     private static func gap(for own: Place, among places: [Place?]) -> Int? {
-        let known = places.enumerated().compactMap { index, place in place.map { (index: index, place: $0) } }
-        // One row that never moved says more than any number of hints.
-        func weight(_ place: Place) -> Int { place.hint ? 1 : places.count }
-        var wrong = known.filter { $0.place.number < own.number }.reduce(0) { $0 + weight($1.place) }
-        var counts = [wrong]
-        for place in places {
-            if let place { wrong += place.number > own.number ? weight(place) : -weight(place) }
-            counts.append(wrong)
+        // Score each gap relative to the start. Passing an old predecessor improves the score,
+        // passing a successor makes it worse. Each fixed row outweighs all the hints.
+        var score = 0, best = 0
+        var successor: (number: Int, index: Int)?
+        var predecessor: (number: Int, index: Int)?
+        for (index, row) in places.enumerated() {
+            guard let row else { continue }
+            let weight = row.hint ? 1 : places.count
+            if row.number > own.number {
+                if score == best, row.number < (successor?.number ?? .max) { successor = (row.number, index) }
+                score += weight
+            } else {
+                score -= weight
+                if score < best {
+                    best = score
+                    successor = nil
+                    predecessor = nil
+                }
+                if score == best && row.number < own.number && row.number > (predecessor?.number ?? .min) {
+                    predecessor = (row.number, index + 1)
+                }
+            }
         }
         // Among equals, right before the nearest old successor, or else right after the nearest predecessor.
-        let successors = known.filter { $0.place.number > own.number }.sorted { $0.place.number < $1.place.number }.map(\.index)
-        let predecessors = known.filter { $0.place.number < own.number }.sorted { $0.place.number > $1.place.number }.map { $0.index + 1 }
-        let fewest = counts.min()
-        return (successors + predecessors).first { counts[$0] == fewest }
+        return successor?.index ?? predecessor?.index
     }
 }

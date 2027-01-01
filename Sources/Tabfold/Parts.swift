@@ -139,7 +139,7 @@ struct SidebarRows: View {
         .accessibilityValue(expanded ? "Open" : "Closed")
         if expanded {
             ForEach(tabs) { tab in
-                Button { runtime.show(tab) } label: {
+                Button { runtime.show(tab, in: space.key) } label: {
                     HStack(spacing: 8) {
                         FreshDot().opacity(fresh.contains(tab.id) ? 1 : 0).frame(width: iconColumn)
                         Text(tab.label).lineLimit(1).foregroundStyle(tab.active ? .primary : .secondary)
@@ -149,6 +149,16 @@ struct SidebarRows: View {
                 .buttonStyle(.row).help(tab.site.isEmpty ? tab.label : "\(tab.label)\n\(tab.site)")
                 .accessibilityValue(Self.marks(tab, waiting: fresh.contains(tab.id)))
                 .accessibilityHint("Shows this tab in Ardia")
+                .contextMenu {
+                    if id == Self.loose, space.tabs.contains(where: { $0.id == tab.id }) {
+                        let kept = runtime.organizer.isKeptLoose(tab.id)
+                        Button(kept ? "Allow Automatic Grouping" : "Keep Loose") {
+                            runtime.organizer.keepLoose(tab, !kept)
+                        }.disabled(runtime.organizer.settingsLocked || runtime.organizer.phase.moving || runtime.byHand)
+                        Button("Group Selected Tabs…") { runtime.choose(.pick, startingWith: tab.id, in: space) }
+                            .disabled(!runtime.canPick)
+                    }
+                }
             }
         }
     }

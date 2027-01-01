@@ -37,9 +37,13 @@ struct MenuContent: View {
             if runtime.connected || hint != nil {
                 VStack(alignment: .leading, spacing: 8) {
                     if runtime.connected {
-                        Button { runtime.organize() } label: { Text("Organize Now").frame(maxWidth: .infinity) }
-                            .primaryAction().controlSize(.large).keyboardShortcut(.defaultAction)
-                            .disabled(!runtime.canOrganize).help("Sorts every loose tab in this window now")
+                        HStack(spacing: 8) {
+                            Button("Preview") { runtime.choose(.preview) }.secondaryAction()
+                                .help("Review suggestions before moving tabs")
+                            Button { runtime.organize() } label: { Text("Organize Now").frame(maxWidth: .infinity) }
+                                .primaryAction().keyboardShortcut(.defaultAction)
+                                .help("Group loose tabs in this window now")
+                        }.controlSize(.large).disabled(!runtime.canOrganize)
                     }
                     if let hint { Text(hint).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                 }
@@ -86,9 +90,8 @@ struct MenuContent: View {
             }.buttonStyle(.plain).help("Open the Tabfold window")
             Spacer()
             HStack(spacing: 6) {
-                let on = engine.memory.settings.enabled
-                tool(on ? "Pause automatic grouping" : "Resume automatic grouping", on ? "pause.fill" : "play.fill") { runtime.toggle() }
-                    .disabled(engine.unreadable)
+                tool("Find a tab (⌘F)", "magnifyingglass") { runtime.find() }.disabled(!runtime.canFind)
+                PauseControl(runtime: runtime).secondaryAction().buttonBorderShape(.circle).controlSize(.large)
                 tool("Settings", "gearshape") { runtime.open(.settings) }
             }.groupedControls()
         }

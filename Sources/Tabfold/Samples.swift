@@ -7,6 +7,7 @@ import TabfoldCore
 
 actor SampleBrowser: BrowserClient {
     private(set) var space: Space
+    private var duringRead: (@MainActor @Sendable () -> Void)?
     private var state = Readiness()
     private var delay: Duration?
     private var readingTime: Duration?
@@ -25,12 +26,17 @@ actor SampleBrowser: BrowserClient {
     func hold(for reason: Readiness.Block? = nil, busy: Set<String> = []) { state = Readiness(reason, unavailable: busy) }
     func takeTime(_ duration: Duration) { delay = duration }
     func readSlowly(_ duration: Duration?) { readingTime = duration }
+    func duringNextRead(_ action: @escaping @MainActor @Sendable () -> Void) { duringRead = action }
     /// Doesn't answer the next few times it's asked for its tabs, right away or once it has moved some.
     func miss(_ reads: Int, afterMoving: Bool = false) {
         if afterMoving { silenceAfterMove = reads } else { silence = reads }
     }
 
     func workspace() async throws -> Workspace {
+        if let action = duringRead {
+            duringRead = nil
+            await action()
+        }
         if let readingTime { try await Task.sleep(for: readingTime) }
         if silence > 0 {
             silence -= 1
@@ -39,6 +45,18 @@ actor SampleBrowser: BrowserClient {
         return Workspace(spaces: [space])
     }
     func readiness(_ space: Space) -> Readiness { state }
+
+    func focus(_ tab: String) -> Bool {
+        guard space.tabs.contains(where: { $0.id == tab }) || space.memberIDs.contains(tab) else { return false }
+        space.active = tab
+        for index in space.tabs.indices { space.tabs[index].active = space.tabs[index].id == tab }
+        for group in space.groups.indices {
+            for index in space.groups[group].tabs.indices {
+                space.groups[group].tabs[index].active = space.groups[group].tabs[index].id == tab
+            }
+        }
+        return true
+    }
 
     func apply(_ operations: [BrowserOperation]) async -> Bool {
         if let delay { try? await Task.sleep(for: delay) }
@@ -49,10 +67,13 @@ actor SampleBrowser: BrowserClient {
 
     private func perform(_ operation: BrowserOperation) -> Bool {
         switch operation {
-        case .create(let name, let ids, _, let icon, _):
+        case .create(let name, let ids, let before, let icon, _):
             let id = "group " + name
-            space.groups.append(TabGroup(id: id, name: name, members: ids, tabs: take(ids), icon: .custom(icon.ardiaValue)))
-            space.order.append(id)
+            let group = TabGroup(id: id, name: name, members: ids, tabs: take(ids), icon: .custom(icon.ardiaValue))
+            let at = before.flatMap { space.order.firstIndex(of: $0) } ?? space.order.endIndex
+            let later = Set(space.order[at...])
+            space.groups.insert(group, at: space.groups.firstIndex { later.contains($0.id) } ?? space.groups.endIndex)
+            space.order.insert(id, at: at)
         case .move(let ids, let group):
             guard let index = space.groups.firstIndex(where: { $0.id == group }) else { return false }
             space.groups[index].members += ids
@@ -60,13 +81,18 @@ actor SampleBrowser: BrowserClient {
         case .setIcon(let group, let icon):
             guard let index = space.groups.firstIndex(where: { $0.id == group }) else { return false }
             space.groups[index].icon = icon.map { .custom($0.ardiaValue) } ?? .standard
-        case .restore(let id, let before, _):
+        case .restore(let id, let before, let after):
             guard let index = space.groups.firstIndex(where: { $0.members.contains(id) }),
                   let tab = space.groups[index].tabs.first(where: { $0.id == id }) else { return false }
+            let home = space.groups[index].id
+            if let anchor = before ?? after, !space.order.contains(anchor) { return false }
+            let at = before.flatMap { space.order.firstIndex(of: $0) }
+                ?? space.order.firstIndex(of: after ?? home).map { $0 + 1 } ?? space.order.endIndex
+            let later = Set(space.order[at...])
             space.groups[index].members.removeAll { $0 == id }
             space.groups[index].tabs.removeAll { $0.id == id }
-            space.tabs.append(tab)
-            space.order.insert(id, at: before.flatMap { space.order.firstIndex(of: $0) } ?? space.order.count)
+            space.tabs.insert(tab, at: space.tabs.firstIndex { later.contains($0.id) } ?? space.tabs.endIndex)
+            space.order.insert(id, at: at)
             if space.groups[index].members.isEmpty {
                 let empty = space.groups.remove(at: index).id
                 space.order.removeAll { $0 == empty }
@@ -284,6 +310,36 @@ final class Sample {
         await sample.play(scene)
         return sample
     }
+
+    static func withBread() async -> Sample {
+        let sample = await scene(.news)
+        await sample.luna.know([("Sourdough", .food, bread.map(\.title))])
+        return sample
+    }
+
+    static func interactiveDemo() async -> Sample {
+        let sample = await scene(.news)
+        // Keep automatic grouping enabled and leave the examples for Preview
+        // even after a long read. Include a second topic and a repeated page
+        // so the selection and search tools work as they do on a busy day.
+        sample.place.frontmost = false
+        let garden = [
+            TabfoldCore.Tab(id: "g1", site: "garden.example", title: "Growing tomatoes in pots"),
+            TabfoldCore.Tab(id: "g2", site: "seeds.example", title: "Cherry tomato varieties"),
+            TabfoldCore.Tab(id: "g3", site: "plants.example", title: "When to plant tomatoes on a balcony")
+        ]
+        let calendar = Privacy.digest("https://pottery.example/calendar")
+        await sample.browser.open(garden + [
+            TabfoldCore.Tab(id: "k1", site: "pottery.example", title: "Ceramics studio calendar", identity: calendar),
+            TabfoldCore.Tab(id: "j", site: "radio.example", title: "Last night’s jazz show"),
+            TabfoldCore.Tab(id: "m", site: "walks.example", title: "Coastal footpath map"),
+            TabfoldCore.Tab(id: "k2", site: "pottery.example", title: "Ceramics studio calendar", identity: calendar)
+        ])
+        await sample.luna.know([("Sourdough", .food, bread.map(\.title)), ("Tomatoes", .nature, garden.map(\.title))])
+        sample.runtime.refresh()
+        await sample.runtime.task?.value
+        return sample
+    }
 }
 
 /// Looks like the window in use while it stays behind the person's own windows.
@@ -296,6 +352,62 @@ private final class SampleWindow: NSWindow {
 
 @MainActor
 enum Samples {
+    /// A packaged build can exercise the real organizer and view actions without
+    /// consulting Ardia, opening Codex, reading memory.json or changing login items.
+    static func verify() async throws {
+        let sample = await Sample.interactiveDemo()
+        let runtime = sample.runtime, organizer = runtime.organizer
+        defer { runtime.stop() }
+        guard runtime.demonstration, !runtime.probe.sample().engaged else {
+            throw TabfoldError.problem("The demo needs an idle sample browser.")
+        }
+        let before = await sample.browser.space
+        let attempts = organizer.memory.attempts.count
+        runtime.choose(.preview)
+        await runtime.task?.value
+        guard let draft = organizer.draft, draft.sections.count == 2,
+              let bread = draft.sections.first(where: { $0.name == "Sourdough" }),
+              await sample.browser.space.order == before.order else { throw TabfoldError.problem("Preview changed the sample.") }
+        var choice = draft.selection
+        choice.included = Set(bread.tabs.map(\.id))
+        choice.names[bread.id] = "Weekend bread"
+        runtime.apply(choice)
+        await runtime.task?.value
+        guard await sample.browser.space.groups.last?.name == "Weekend bread",
+              await sample.browser.space.groups.count == before.groups.count + 1,
+              organizer.memory.attempts.count == attempts + 1 else { throw TabfoldError.problem("Preview didn’t reuse its answer.") }
+        runtime.undo()
+        await runtime.task?.value
+        guard await sample.browser.space.order == before.order else { throw TabfoldError.problem("Undo changed the original order.") }
+        runtime.find()
+        let search = try await organizer.searchIndex()
+        guard Set(DuplicatePages(search).matches(in: search.results(in: .allWindows)).map(\.id)) == ["k1", "k2"]
+        else { throw TabfoldError.problem("Couldn’t identify the two copies of the sample calendar.") }
+        guard let hit = search.results("proofing").first, await runtime.switchTo(hit) else {
+            throw TabfoldError.problem("Couldn’t find the sample tab.")
+        }
+        runtime.choose(.pick)
+        await runtime.task?.value
+        guard let picking = organizer.draft, let tabs = picking.sections.first?.tabs, tabs.count > 8 else {
+            throw TabfoldError.problem("Couldn’t pick tabs.")
+        }
+        var picked = picking.selection
+        picked.included = PickList(tabs: tabs, query: "breadtime", included: []).toggled([])
+        guard picked.included == ["e", "f"] else { throw TabfoldError.problem("Filtering picked the wrong sample tabs.") }
+        picked.names[0] = "Baking"
+        runtime.apply(picked)
+        await runtime.task?.value
+        guard await sample.browser.space.groups.last?.name == "Baking" else { throw TabfoldError.problem("Pick Tabs failed.") }
+        runtime.undo()
+        await runtime.task?.value
+        let rule = try SiteRule(name: "Sourdough", icon: .food, sites: ["breadtime.example"])
+        runtime.edit { $0.method = .rules; $0.siteRules = [rule] }
+        runtime.organize()
+        await runtime.task?.value
+        guard await sample.browser.space.groups.last?.name == "Sourdough", organizer.memory.attempts.count == attempts + 1
+        else { throw TabfoldError.problem("Site rules failed.") }
+    }
+
     /// Draws every scene of the menu and every pane of the window, in light and dark, without opening a window.
     /// Glass only appears in real windows, so use the gallery to judge that.
     static func render(to folder: URL) async throws {
@@ -314,6 +426,23 @@ enum Samples {
                                 appearance, to: folder.appending(path: "window-\(pane.rawValue.lowercased())-\(look).png"))
                 }
             }
+            let sample = await Sample.interactiveDemo()
+            let runtime = sample.runtime
+            for action in [GroupingAction.preview, .pick] {
+                runtime.choose(action)
+                await runtime.task?.value
+                guard let draft = runtime.organizer.draft else { throw TabfoldError.problem("No sample selection.") }
+                let kind = draft.picking ? "pick" : "preview"
+                try capture(GroupingSheet(runtime: runtime, draft: draft), size: nil, appearance,
+                            to: folder.appending(path: "\(kind)-\(look).png"))
+                runtime.organizer.cancelDraft()
+            }
+            let rule = try SiteRule(name: "Lisbon trip", icon: .travel, sites: ["trams.example", "stays.example"])
+            try capture(SiteRuleSheet(runtime: runtime, rule: rule), size: nil, appearance, to: folder.appending(path: "rule-\(look).png"))
+            runtime.edit { $0.method = .rules; $0.siteRules = [rule] }
+            runtime.pane = .settings
+            try capture(MainView(runtime: runtime), size: .init(width: 740, height: 580), appearance,
+                        to: folder.appending(path: "rules-\(look).png"))
         }
         print("Rendered the menu and the window using sample data.")
     }
@@ -322,14 +451,40 @@ enum Samples {
     private static var gallery: [Any] = []
 
     /// Opens the menu and the window with sample data, behind everything else, and prints their window numbers.
-    /// Arguments: scenes (one menu each), panes (one window each), light or dark, and tall to see a whole pane.
+    /// Arguments: scenes (one menu each), panes (one window each), preview, pick, find,
+    /// light or dark, and tall to see a whole pane.
     static func gallery(_ arguments: [String]) async {
         if let look = arguments.first(where: { ["light", "dark"].contains($0) }) {
             NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua)
         }
         let panes = Pane.allCases.filter { arguments.contains($0.rawValue.lowercased()) }
         let scenes = Sample.Scene.allCases.filter { arguments.contains($0.rawValue) }
-        for pane in panes.isEmpty && scenes.isEmpty ? [.overview] : panes {
+        let sheets = ["preview", "pick", "find"].filter { arguments.contains($0) }
+        let defaults = panes.isEmpty && scenes.isEmpty && sheets.isEmpty
+        for sheet in sheets {
+            let sample = await Sample.interactiveDemo()
+            let runtime = sample.runtime
+            let view: AnyView
+            if sheet == "find" {
+                runtime.find()
+                view = AnyView(FindTabSheet(runtime: runtime))
+            } else {
+                runtime.choose(sheet == "pick" ? .pick : .preview)
+                await runtime.task?.value
+                guard let draft = runtime.organizer.draft else { continue }
+                view = AnyView(GroupingSheet(runtime: runtime, draft: draft))
+            }
+            let host = NSHostingController(rootView: view.environment(\.controlActiveState, .key))
+            let window = SampleWindow(contentViewController: host)
+            window.styleMask = [.titled, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.setContentSize(host.view.fittingSize)
+            window.center()
+            window.orderBack(nil)
+            print("sheet-\(sheet) \(window.windowNumber)")
+            gallery += [window, sample]
+        }
+        for pane in defaults ? [.overview] : panes {
             let sample = await Sample.scene(.news)
             sample.runtime.pane = pane
             let content = MainView(runtime: sample.runtime).environment(\.controlActiveState, .key)
@@ -341,7 +496,7 @@ enum Samples {
             print("window-\(pane.rawValue.lowercased()) \(window.windowNumber)")
             gallery += [window, sample]
         }
-        for scene in panes.isEmpty && scenes.isEmpty ? [.news] : scenes {
+        for scene in defaults ? [.news] : scenes {
             let sample = await Sample.scene(scene)
             let runtime = sample.runtime
             runtime.showWindow = { runtime.pane = $0 }

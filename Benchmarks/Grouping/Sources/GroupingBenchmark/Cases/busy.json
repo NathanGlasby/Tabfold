@@ -1,0 +1,1422 @@
+[
+  {
+    "id": "crowd-h-01",
+    "tabs": [
+      "slingcounter.example How do I measure a deckchair for new fabric?",
+      "sorrelpost.example Inbox (7)",
+      "hullhopper.example Cairnfin overnight ferry | Vehicle check-in times",
+      "turnforge.example Whistlebug: what goes into a starter deck?",
+      "backstepmedia.example Sounds from the shipyard • Episode 16",
+      "sailclothrow.example Deck chair canvas, 45 cm wide, by the metre",
+      "daywinding.example Account",
+      "kickplate.example Why my longboard deck clicks when I turn",
+      "kelpbowl.example Black sesame brittle with sea salt",
+      "seacheck.example Do foot passengers on the Cairnfin night boat need a cabin?",
+      "sprigfiles.example Receipt.pdf",
+      "repairburrow.example Fitting a new sling to a wooden deck chair",
+      "turnforge.example Whistlebug deck builder",
+      "softshuffle.example Whistlebug cards | beginner deck lists",
+      "neatpocket.example Deck ideas",
+      "oxbrush.example Workspace",
+      "shortstacks.example Six clever ways to pack a picnic",
+      "fieldfern.example Which moths come out in winter?",
+      "hullhopper.example Cairnfin sailing at 23:10 | Choose a berth",
+      "pavementworks.example Longboard trucks creaking against the deck",
+      "colourpan.example Calibrating your projector at home",
+      "inkrail.example Type tester",
+      "slingcounter.example Re-covering deckchairs: staples or dowels?",
+      "fingercount.example Daily number puzzle"
+    ],
+    "groups": [
+      [
+        1,
+        6,
+        12,
+        23
+      ],
+      [
+        3,
+        10,
+        19
+      ],
+      [
+        4,
+        13,
+        14
+      ],
+      [
+        8,
+        20
+      ]
+    ],
+    "free": [
+      15
+    ]
+  },
+  {
+    "id": "crowd-h-02",
+    "tabs": [
+      "brightfolio.example Release notes",
+      "brightfolio.example Barkglass short film | Venue rider",
+      "rafterbox.example Counterweights for a kitchen serving hatch",
+      "workwind.example Help centre",
+      "lockhollow.example Importing a vault into ThimbleKey",
+      "reelmarker.example Barkglass screening tickets",
+      "canyonpaper.example Hand lettering on enamel mugs",
+      "quietmatrix.example Turn a table into a chart",
+      "printsignal.example Which way up does the paper go?",
+      "workwind.example Check the projector before the Barkglass matinee",
+      "blackmint.example Spiced plum cordial",
+      "wheelvault.example What size tubes fit a Latchback 8 folding bike?",
+      "enamelbarn.example Are these paint pens safe to bake on an enamel mug?",
+      "hoopstream.example Live scores",
+      "joineryhour.example Fitting a sliding panel to a serving hatch",
+      "pocketmasts.example Sign in",
+      "lockhollow.example Sync between devices",
+      "brightfolio.example Timings",
+      "ridehowl.example Latchback 8 tube replacement | Roadside repairs",
+      "brushrack.example Testing wall paint in different light",
+      "shellparcel.example Track my order",
+      "workwind.example Verify ThimbleKey vault migration",
+      "stardrum.example The making of a handpan",
+      "fieldquarry.example Guided walks on the old canal",
+      "wheelvault.example Spare inner tubes for Latchback 8",
+      "soloclock.example Timer",
+      "brightfolio.example Studio lease | Notice period and renewal terms",
+      "brightfolio.example Barkglass cinema showing | captioned copy",
+      "prowlsearch.example City hatchback review | How much fits in the boot?",
+      "crowmarsh.example Waterfowl webcams",
+      "tundrapress.example Display stands for the book fair table"
+    ],
+    "groups": [
+      [
+        7,
+        13
+      ],
+      [
+        12,
+        19,
+        25
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Barkglass screening",
+        "sites": [
+          "reelmarker.example",
+          "brightfolio.example"
+        ],
+        "join": [
+          2,
+          6,
+          10,
+          28
+        ]
+      },
+      {
+        "name": "One-pot suppers",
+        "sites": [
+          "lidandladle.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Office access cards",
+        "sites": [
+          "cardslate.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Book fair table",
+        "sites": [
+          "pageroster.example"
+        ],
+        "join": [
+          31
+        ]
+      },
+      {
+        "name": "Kitchen serving hatch",
+        "sites": [
+          "househinge.example"
+        ],
+        "join": [
+          3,
+          15
+        ]
+      },
+      {
+        "name": "Figure drawing",
+        "sites": [
+          "linehours.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sailing lessons",
+        "sites": [
+          "cleatcamp.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Studio lease",
+        "sites": [
+          "roomfolio.example"
+        ],
+        "join": [
+          27
+        ]
+      },
+      {
+        "name": "ThimbleKey import",
+        "sites": [
+          "vaultbridge.example"
+        ],
+        "join": [
+          5,
+          22
+        ]
+      }
+    ],
+    "free": [
+      17,
+      18
+    ]
+  },
+  {
+    "id": "crowd-h-03",
+    "tabs": [
+      "fernpatch.example Making a terrarium for carnivorous plants",
+      "crimpcoach.example Rope choice for an indoor lead climbing course",
+      "duneprinter.example Starting a linocut on soft rubber",
+      "swishrealm.example Plume 300 head: separating the roller housing",
+      "valleyvoice.example Listen again",
+      "fernpatch.example What humidity do pitcher plants need in a terrarium?",
+      "blackrollers.example Linocut inks that work with rubber blocks",
+      "tinworkshop.example Cleaning old tin toys without scratching the paint",
+      "rosewharf.example Terrarium lids for pitcher plants",
+      "stairbox.example Find a space to rent",
+      "belaybrook.example Beginner lead climbing classes | Kit list",
+      "dyeweek.example Choosing a brayer for linocut prints",
+      "fanwalk.example Saltwick cliff path | Route card",
+      "snipsquare.example How do I disable sound on startup?",
+      "pileboard.example Order history",
+      "brushbay.example New roller brush for Plume 300 vacuums",
+      "toolstump.example Brush options",
+      "northlichen.example Salt in the soil after a dry spring",
+      "cordcliff.example What to bring on your first indoor lead climbing lesson",
+      "wavecounter.example New messages",
+      "stonecounty.example Temporary footbridge on the Saltwick cliff path",
+      "duneloop.example Plain flour vs bread flour",
+      "redledger.example Current account",
+      "pageawning.example",
+      "plumehelpers.example Plume 300 vacuum roller stuck, motor still runs",
+      "slingdesk.example Keyboard shortcuts"
+    ],
+    "groups": [
+      [
+        2,
+        11,
+        19
+      ],
+      [
+        4,
+        16,
+        25
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Rust glaze tests",
+        "sites": [
+          "pottershed.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Maple Ward buses",
+        "sites": [
+          "streetstops.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Saltwick cliff path",
+        "sites": [
+          "fanwalk.example",
+          "turnstilehikes.example"
+        ],
+        "join": [
+          13,
+          21
+        ]
+      },
+      {
+        "name": "Clothing swaps",
+        "sites": [
+          "shirtring.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Tin toys",
+        "sites": [
+          "tinycabs.example"
+        ],
+        "join": [
+          8
+        ]
+      }
+    ],
+    "fresh": [
+      8,
+      16,
+      19,
+      21,
+      22
+    ],
+    "free": [
+      17
+    ]
+  },
+  {
+    "id": "crowd-h-04",
+    "tabs": [
+      "dashquilt.example Morning",
+      "folliocycle.example Lantern zine | issue 4",
+      "pourpod.example Coffee tasting class",
+      "shadezip.example Close my account",
+      "dashquilt.example Work",
+      "shoalindex.example Oarlock specifications",
+      "tumblecase.example Hand luggage | Soft cases",
+      "brickpulse.example Log in",
+      "freshpacket.example Recipe notes",
+      "folliocycle.example Lettering for the zine",
+      "pourpod.example Cupping forms",
+      "yardprism.example Things spotted near the allotments",
+      "dashquilt.example Projects",
+      "leafstreet.example",
+      "shoalindex.example Fixing a jammed oarlock pin",
+      "washstand.example Portable washing lines",
+      "cupbeam.example Cupping class waiting list",
+      "rareplanet.example The tides of rocky moons",
+      "dashquilt.example Reading",
+      "ringmap.example West studio schedule",
+      "poembutton.example Haiku archive",
+      "middaysignal.example City update",
+      "tumblecase.example 42 litre cabin bag",
+      "sunweft.example Portable shade for a balcony",
+      "snapperroom.example Learn to shoot on film",
+      "ringmap.example West studio equipment",
+      "folliocycle.example Subscription details",
+      "paddlespring.example Rowlocks and spare pins",
+      "tincrayon.example Wax rubbing techniques",
+      "roottap.example Projects",
+      "blueshard.example",
+      "shoalindex.example Cart",
+      "breezenote.example New document",
+      "lightboarder.example Screen size calculator",
+      "pourpod.example Directions",
+      "whalejot.example Today",
+      "folliocycle.example Download print proof"
+    ],
+    "groups": [
+      [
+        3,
+        11,
+        35
+      ],
+      [
+        7,
+        23
+      ],
+      [
+        20,
+        26
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Packing cubes",
+        "sites": [
+          "tileroad.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Little magazines",
+        "sites": [
+          "folliocycle.example"
+        ],
+        "join": [
+          2,
+          10,
+          27,
+          37
+        ]
+      },
+      {
+        "name": "Apple harvest",
+        "sites": [
+          "orchardmarker.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sound checks",
+        "sites": [
+          "quietjack.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "New boiler",
+        "sites": [
+          "steamwise.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Piano rental",
+        "sites": [
+          "melodybank.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Meeting rooms",
+        "sites": [
+          "boxfront.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Dinghy parts",
+        "sites": [
+          "shoalindex.example",
+          "finyard.example"
+        ],
+        "join": [
+          6,
+          15,
+          32
+        ]
+      },
+      {
+        "name": "Hand tools",
+        "sites": [
+          "barplane.example"
+        ],
+        "join": []
+      }
+    ],
+    "preferences": "Only group exact site matches. Leave every page on dashquilt.example loose.",
+    "titles": false
+  },
+  {
+    "id": "crowd-h-05",
+    "tabs": [
+      "tentpage.example Mossfield Night Market | Stallholder pack",
+      "runcircuit.example Mossfield 10K: route and hill profile",
+      "topbid.example Auction watchlist | Blue stoneware bowl",
+      "tapepool.example Why does my cassette deck eat tapes on rewind?",
+      "officepin.example Expense claims",
+      "clearglen.example Where to put a bird feeder",
+      "redpepper.example Toasted fregola with clams",
+      "racestub.example Mossfield 10K entry confirmation",
+      "dashboards.example Fix the date picker in Petaldesk",
+      "modestwatch.example Converting kilometres to nautical miles",
+      "officepin.example Night market at Mossfield | Table hire",
+      "greencrease.example Take up trousers without a sewing machine",
+      "topbid.example Auction watchlist | Set of copper pans",
+      "stilldrop.example Downloads",
+      "codecanvas.example Petaldesk: keyboard navigation for the calendar popup",
+      "ringrose.example Choosing a rotary washing line",
+      "patchexpress.example Tracking",
+      "tentpage.example Mossfield night market vendor map",
+      "officepin.example Mossfield parking",
+      "topbid.example Auction watchlist | Brass bell",
+      "creeksports.example Pace groups for the Mossfield 10 km road race",
+      "soundpin.example Worn pinch rollers and chewed cassettes",
+      "saltporch.example Clam broth for Sardinian fregola",
+      "riverdesk.example Ticket for the waterbus",
+      "pewterfox.example 14 mm leather straps for the Driftwick Mini",
+      "clothguide.example Blind hem trousers by hand",
+      "offdutyclub.example Crossword",
+      "frostkiln.example A short history of brick kilns",
+      "dashboards.example Petaldesk calendar: selected date jumps back a day",
+      "storystitch.example The midnight market | Audiobook sample",
+      "topbid.example Auction watchlist | Old folding camera",
+      "runcircuit.example Mossfield 10K race number collection",
+      "dryshoes.example Can slippers go in a heat pump dryer?",
+      "teacakehouse.example Seating chart",
+      "nibjar.example Compare ink samples",
+      "tradefish.example Mossfield after-dark market | Unloading hours for traders",
+      "tinwheel.example Replacing the band on a Driftwick Mini watch",
+      "cliffsignal.example Forecast for the coast",
+      "paperraft.example",
+      "fixertide.example How to replace a cassette player's pinch roller",
+      "redpepper.example Fregola and clams | shopping list",
+      "officepin.example New contractor induction",
+      "racestub.example Mossfield 10K | Chip timing",
+      "quietgreen.example Which houseplants will survive a cold hallway?"
+    ],
+    "groups": [
+      [
+        1,
+        11,
+        18,
+        36
+      ],
+      [
+        2,
+        8,
+        21,
+        32,
+        43
+      ],
+      [
+        4,
+        22,
+        40
+      ],
+      [
+        7,
+        23,
+        41
+      ],
+      [
+        9,
+        15,
+        29
+      ],
+      [
+        12,
+        26
+      ],
+      [
+        25,
+        37
+      ]
+    ],
+    "free": [
+      19
+    ],
+    "preferences": "Separate the Mossfield race from the market. Leave auction watchlists loose."
+  },
+  {
+    "id": "crowd-h-06",
+    "tabs": [
+      "clapvolume.example Add a workspace",
+      "stickycall.example New meeting",
+      "stillpanel.example Rooms",
+      "grainvoice.example Ground floor plan",
+      "ploddio.example Last played",
+      "shopstripe.example Basket",
+      "yardwhistle.example Match schedule",
+      "fishticket.example Updates",
+      "palemint.example Underpainting for winter landscapes",
+      "upblock.example Reset your password",
+      "canarybus.example Live arrivals",
+      "archivenook.example A short history of the paper clip",
+      "neatcaption.example Captions",
+      "windbellservice.example The slow strike on a Nimbuswell clock",
+      "clovertray.example Favourites",
+      "groveaudio.example Winter mornings | Field recordings",
+      "brickpicker.example Hire a pressure washer",
+      "mintmail.example Search results",
+      "glossbird.example New tab",
+      "plumcopy.example",
+      "hourwork.example Nimbuswell wall clock chimes in slow motion"
+    ],
+    "groups": [
+      [
+        14,
+        21
+      ]
+    ]
+  },
+  {
+    "id": "crowd-h-07",
+    "tabs": [
+      "ledgerhut.example Driftmill demo | Export a cropped video without sound",
+      "wirejam.example New comments",
+      "grainworks.example Station lamps for the Lowbank model railway",
+      "runtimes.example Help with recurring reservations",
+      "joinbay.example Small press fair table bookings",
+      "netlantern.example Tidegate weekend rota",
+      "chalkwells.example Matte vs gloss paper for the small press fair flyers",
+      "kestreltools.example Rillcart checkout hangs after applying a coupon",
+      "lowcouncil.example A new home for the marble statue in Henfoot Park",
+      "meshlake.example Reusing an old Wi-Fi access point",
+      "wharfjobs.example Search openings",
+      "foldbench.example Painting the tiny station lights on the Lowbank layout",
+      "muskick.example Your podcasts",
+      "southtable.example Small press fair | Programme and exhibitor list",
+      "ledgerhut.example Community garden: tools to return",
+      "wirejam.example Last 5 seconds of the Driftmill product video need trimming",
+      "buttonup.example Sign in",
+      "hourbar.example Tidegate | Cover needed for Sunday morning",
+      "trailreport.example Red marsh route: winter closures",
+      "foldbench.example Scratch-building freight wagons for my desert layout",
+      "palepeel.example Seville orange marmalade without a thermometer",
+      "pencilmill.example Notes",
+      "ledgerhut.example Plan a shorter loop on the red marsh trail",
+      "wirejam.example Community garden shed key is missing",
+      "threadpilot.example Rillcart promo code causes checkout to freeze",
+      "civiccorner.example Henfoot Park statue relocation | Tell us what you think",
+      "chalkwells.example Red marsh loop walk leaflet",
+      "tartmill.example Can you freeze sour cream?",
+      "lightbar.example Placing the fill light for a glass bottle shoot",
+      "wirejam.example Sunday?",
+      "brightforge.example Change email",
+      "driftletter.example The evening bulletin",
+      "shadepalace.example Blind measurements for a bay window",
+      "hillpages.example Spotting the first swifts",
+      "coldcut.example Driftmill screen recording | Trim and crop",
+      "productstills.example Studio setup for photographing bottles without reflections",
+      "milkwhite.example Fabric samples | Roman blinds",
+      "railpin.example Lowbank platform lamp wiring diagram",
+      "keystyle.example Download fonts",
+      "ketterwash.example Which detergent for wool?",
+      "wirejam.example Podcast club | Nominations for next month",
+      "kestreltools.example Reproduce the coupon bug on Rillcart's payment page",
+      "duskdaily.example History talks | Spring lecture programme",
+      "inletmap.example Locate a bike rack near the beach",
+      "netlantern.example Tidegate support shifts | Swap weekend slots",
+      "farmfold.example Raised beds for the community garden",
+      "shelffox.example Where did I save my bookmarks?",
+      "tidebrush.example Fixing tide marks on the ceiling",
+      "ledgerhut.example Lighting plan",
+      "lowcouncil.example How to apply for a library card",
+      "dayline.example Register",
+      "lensroom.example Cutting glare on glass bottles with a black flag"
+    ],
+    "groups": [
+      [
+        3,
+        12,
+        38
+      ],
+      [
+        9,
+        26
+      ],
+      [
+        29,
+        36,
+        52
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Illustration brief",
+        "sites": [
+          "inkrotor.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rillcart checkout",
+        "sites": [
+          "kestreltools.example",
+          "shoplab.example"
+        ],
+        "join": [
+          8,
+          25,
+          42
+        ]
+      },
+      {
+        "name": "Club finances",
+        "sites": [
+          "cashfeather.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Lunch menu",
+        "sites": [
+          "greenrice.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Clothing rail",
+        "sites": [
+          "pegline.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "History talks",
+        "sites": [
+          "eventthatch.example"
+        ],
+        "join": [
+          43
+        ]
+      },
+      {
+        "name": "Tidegate shifts",
+        "sites": [
+          "hourbar.example"
+        ],
+        "join": [
+          6,
+          18,
+          45
+        ]
+      },
+      {
+        "name": "Parade sketches",
+        "sites": [
+          "curbsidefolio.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Trees in bloom",
+        "sites": [
+          "bloomweek.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Driftmill demo video",
+        "sites": [
+          "coldcut.example"
+        ],
+        "join": [
+          1,
+          16,
+          35
+        ]
+      },
+      {
+        "name": "Wax seals",
+        "sites": [
+          "stampcraft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Hall acoustics",
+        "sites": [
+          "stagevolume.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Soil testing",
+        "sites": [
+          "plotbook.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cooking pans",
+        "sites": [
+          "sandstonepot.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      1,
+      12,
+      18,
+      26,
+      28,
+      36,
+      42,
+      43,
+      52
+    ],
+    "free": [
+      20,
+      30,
+      49
+    ]
+  },
+  {
+    "id": "crowd-h-08",
+    "tabs": [
+      "leafyindex.example Shade-loving plants",
+      "skysleeper.example Departures",
+      "coralwork.example Sign in",
+      "brasscase.example First steps",
+      "mistparcel.example Delivered",
+      "snugbattery.example How long will it last?",
+      "leafyindex.example Dividing hostas",
+      "innerpage.example Team handbook",
+      "oakskiff.example Local storage",
+      "mapkiosk.example Ferry arrivals",
+      "threadclip.example Needles for wool",
+      "stacksound.example Profile",
+      "sweetglass.example Ice cream maker spare paddle",
+      "narrowplate.example Roasted pumpkin seeds",
+      "brasscase.example Stockists",
+      "quiverprint.example Fixing the registration",
+      "wheatmarket.example Checkout",
+      "edgeseek.example Search",
+      "leafyindex.example Wish list",
+      "curvekiln.example Marble runs",
+      "warmbell.example Chimes",
+      "skysleeper.example Sleeper train reservations",
+      "stopbrief.example Calendar",
+      "oakskiff.example Hiring a skiff for the weekend",
+      "idlepin.example About",
+      "mirthyard.example New replies",
+      "threadclip.example Wool for darning",
+      "sandcall.example Messages",
+      "greenrush.example Writing prompt",
+      "boxlark.example",
+      "brasscase.example Product guide",
+      "sewsilver.example Dye samples",
+      "skysleeper.example Contact"
+    ],
+    "groups": [
+      [
+        2,
+        22,
+        33
+      ],
+      [
+        4,
+        15,
+        31
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Opera tickets",
+        "sites": [
+          "amberticket.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Office lamps",
+        "sites": [
+          "shineview.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Boat hire",
+        "sites": [
+          "oakskiff.example"
+        ],
+        "join": [
+          9,
+          24
+        ]
+      },
+      {
+        "name": "Road atlas",
+        "sites": [
+          "roadshelf.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rental deposit",
+        "sites": [
+          "housedesk.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Camping stoves",
+        "sites": [
+          "feltheat.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      2,
+      15,
+      20,
+      24,
+      30
+    ],
+    "titles": false
+  },
+  {
+    "id": "crowd-h-09",
+    "tabs": [
+      "mazecharts.example South branch towpath | Slip at Bunting Cut",
+      "sleeploom.example Fixing a sticking latch on a folding cot",
+      "lapwingtv.example Watch later",
+      "cookstride.example Will a wet cloth keep bao buns soft?",
+      "patchpost.example Inbox",
+      "harbourpass.example Tickets for the Frostrim lantern parade",
+      "littleharbour.example Ways to hold a garden gate open",
+      "redflint.example Restoring a picture from a faded colour negative",
+      "podtune.example Quiet Mouse Club | Transcript for episode six",
+      "rootpatch.example Is my potted olive tree too wet?",
+      "reedboard.example Bunting Cut towpath closed after bank collapse",
+      "winterpath.example Tracking the winter migration",
+      "shoreindex.example Spindle Cove rock pool species list",
+      "nickelbrace.example Galeclip mixer tap whistling | Removing the aerator",
+      "mapdragon.example Paper pattern for a six-panel cycling cap",
+      "foldlines.example Colour by number | Free download",
+      "lowtides.example Spindle Cove tide table for rockpooling",
+      "mintyhour.example Translate a word",
+      "nightroof.example Silver Cradle | Cast list and rehearsal times",
+      "borderstore.example Gift ideas for cooks",
+      "treeunder.example Yellow leaves on container-grown olives",
+      "rackclasp.example Fold-up guest bed catch won't release",
+      "merrymaps.example Walking directions",
+      "harbourpass.example Lantern parade in Frostrim | Accessible viewing",
+      "pixelpast.example How to scan washed-out film negatives",
+      "jobpaper.example Negatives",
+      "swifthouse.example Transfer photos from phone",
+      "greenthorn.example Speed puzzles",
+      "handlebarclub.example Sewing the brim on a bike cap",
+      "shellstreet.example Retrieve an archived order",
+      "paintshade.example Limewash over gypsum | Do I need a primer?",
+      "handypony.example Small pony classes",
+      "fieldgram.example News",
+      "stagebox.example Silver Cradle scene change notes",
+      "shortplane.example Cut list for a shoe bench",
+      "whitebasket.example Keeping steamed bao pillowy until lunch",
+      "labelwire.example New design",
+      "fixout.example Loud whine from a Galeclip kitchen faucet",
+      "redcord.example Edit requests: Quiet Mouse Club ep. 6",
+      "mousetop.example How to switch a wireless mouse between computers",
+      "gritsugar.example Strawberry jam without pectin",
+      "publicworks.example Detour round the Bunting Cut landslip",
+      "leaflab.example Olive oil tasting wheel",
+      "sprigtype.example Drafts",
+      "stepjar.example Copper Spire bouldering comp | Open category",
+      "amberpress.example Local history books",
+      "knotbox.example Download: six-panel bicycle cap template",
+      "sleeploom.example Replacement latches for the portable guest cot",
+      "roundbell.example Clock",
+      "frostrimarts.example Lantern route and meeting point in Frostrim",
+      "plasterlog.example Making limewash stick to gypsum plaster",
+      "signalcard.example Portable ticket printers | Battery options",
+      "pixelpast.example Restoring colour to old negatives | Part 2",
+      "searail.example Quiet coaches",
+      "rootpatch.example Potting mix and drainage for olive trees",
+      "shoreindex.example Exploring the cliffs at Nettle Bay",
+      "handpowder.example Copper Spire bouldering finals livestream",
+      "cobblejobs.example Get job alerts",
+      "cookstride.example Reheating bao without drying them out",
+      "tabularday.example New sheet",
+      "morningscale.example Roast level chart",
+      "stagebox.example Silver Cradle | Props checklist",
+      "paperbell.example Parade plan",
+      "podtune.example Quiet Mouse Club 06 | Final mix"
+    ],
+    "groups": [
+      [
+        2,
+        22,
+        48
+      ],
+      [
+        4,
+        36,
+        59
+      ],
+      [
+        8,
+        25,
+        53
+      ],
+      [
+        15,
+        29,
+        47
+      ],
+      [
+        31,
+        51
+      ],
+      [
+        45,
+        57
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Quiet Mouse Club podcast",
+        "sites": [
+          "podtune.example",
+          "redcord.example"
+        ],
+        "join": [
+          9,
+          39,
+          64
+        ]
+      },
+      {
+        "name": "Bus maintenance",
+        "sites": [
+          "depotvoice.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Potato storage",
+        "sites": [
+          "cellarwood.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Wedding confetti",
+        "sites": [
+          "paperpunch.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Letterpress class",
+        "sites": [
+          "typegarden.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Autumn mushrooms",
+        "sites": [
+          "hazelcollect.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Spindle Cove rock pools",
+        "sites": [
+          "shoreindex.example",
+          "tidebay.example"
+        ],
+        "join": [
+          13,
+          17
+        ]
+      },
+      {
+        "name": "Camera tripod",
+        "sites": [
+          "tiltpod.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Lawn bowls",
+        "sites": [
+          "bowlfield.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "House numbers",
+        "sites": [
+          "doorsign.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bunting Cut closure",
+        "sites": [
+          "publicworks.example",
+          "reedboard.example"
+        ],
+        "join": [
+          1,
+          11,
+          42
+        ]
+      },
+      {
+        "name": "Car upholstery",
+        "sites": [
+          "roadtrim.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Ticket printers",
+        "sites": [
+          "ticketjet.example"
+        ],
+        "join": [
+          52
+        ]
+      },
+      {
+        "name": "Hammock straps",
+        "sites": [
+          "swingfast.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Allotment lock",
+        "sites": [
+          "gardenlatch.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Public speaking",
+        "sites": [
+          "speakerhut.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Potted olive tree",
+        "sites": [
+          "rootpatch.example"
+        ],
+        "join": [
+          10,
+          21,
+          55
+        ]
+      },
+      {
+        "name": "Pavement murals",
+        "sites": [
+          "wallwalk.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Campsite fees",
+        "sites": [
+          "campmeadow.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Town choir",
+        "sites": [
+          "chorusline.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Lighting desk",
+        "sites": [
+          "faderbench.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Fondue night",
+        "sites": [
+          "skewerpal.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Galeclip tap repair",
+        "sites": [
+          "taptools.example"
+        ],
+        "join": [
+          14,
+          38
+        ]
+      },
+      {
+        "name": "Home insurance",
+        "sites": [
+          "coverbean.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Brick making",
+        "sites": [
+          "clayparcel.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Greyhound racing",
+        "sites": [
+          "hareloop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Butterfly survey",
+        "sites": [
+          "wingdust.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bass clarinets",
+        "sites": [
+          "deepwinds.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Guitar amps",
+        "sites": [
+          "coilbox.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Dancing shoes",
+        "sites": [
+          "jazzstep.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Silver Cradle production",
+        "sites": [
+          "stagebox.example"
+        ],
+        "join": [
+          19,
+          34,
+          62
+        ]
+      },
+      {
+        "name": "Cloud storage",
+        "sites": [
+          "filetray.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Doll furniture",
+        "sites": [
+          "littlecouch.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rain jackets",
+        "sites": [
+          "ziphood.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sugar sculpture",
+        "sites": [
+          "candyforms.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Postage meter",
+        "sites": [
+          "mailprice.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Car insurance",
+        "sites": [
+          "wheelcover.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Frostrim lantern parade",
+        "sites": [
+          "frostrimarts.example"
+        ],
+        "join": [
+          6,
+          24,
+          50
+        ]
+      }
+    ],
+    "free": [
+      26,
+      63
+    ]
+  },
+  {
+    "id": "crowd-h-10",
+    "tabs": [
+      "duckscreen.example Watch list",
+      "hallhelpers.example Orchard Hall bake sale | Volunteer shifts",
+      "frillshop.example How much bunting for Orchard Hall?",
+      "bridgehouse.example Clayport to Mount Thistle | One change at Fathom",
+      "welcomerole.example Print technician vacancies",
+      "brushandbone.example Cleaning a dug-up horseshoe without losing the patina",
+      "mythpod.example Season 2 trailer",
+      "riverform.example Cancel a booking",
+      "phoneroom.example Cometbud L won't pair after charging",
+      "shelfbar.example Reading mode",
+      "scripthub.example Linen ledger | Convert handwritten weights to a table",
+      "hallhelpers.example Raffle prizes still needed for Orchard Hall",
+      "pathkey.example Getting from Clayport to Mount Thistle without a car",
+      "workglade.example Print technician jobs, part time",
+      "bandstand.example Recent releases",
+      "butterworks.example Why is my lemon curd grainy?",
+      "spoonyard.example Rescuing split lemon curd",
+      "tartroom.example Lemon curd won't emulsify after adding butter",
+      "bluebell.example How to make lemon yellow with watercolour",
+      "rafflelist.example Draw tickets | Orchard Hall",
+      "breadfiles.example Traybake ideas",
+      "brasssatellite.example Cometbud L earphones | Reset pairing",
+      "phoneroom.example Cometbud L flashes white but never connects",
+      "welcomerole.example Print technician | Saved job search",
+      "pinecorner.example Rate this article",
+      "bridgehouse.example Bus replacement on the Clayport to Mount Thistle line",
+      "oldiron.example Smoothing a rough edge on a new cabinet scraper",
+      "compasshole.example Finding true north",
+      "dailyracket.example Tennis results",
+      "heartharchive.example Removing rust from an iron horseshoe found in a field",
+      "clothspire.example Orchard Hall | Printable pennants for the bunting",
+      "runnermark.example Customer support",
+      "brackendive.example Bracken Mere dive club | Open water practice",
+      "bubblenote.example Bracken Mere | Dry suit checkout dive",
+      "canvascove.example Autumn sailing courses",
+      "linelearn.example Transcribing the weight column of the linen trade ledger",
+      "stampnest.example Order envelopes",
+      "brackenweather.example Bracken Mere birdwatching hide",
+      "joinerspalm.example Cabinet scraper sharpening: filing the edge square",
+      "greyparcel.example Basket",
+      "stoneowl.example Instant crossword",
+      "workglade.example Shift patterns | Find print technician jobs",
+      "drizzlymap.example Radar",
+      "ridgevisitor.example Mount Thistle first bus back to Clayport",
+      "pitboard.example Practice dive times at Bracken Mere",
+      "skydrum.example Help",
+      "hallhelpers.example What sold at the last Orchard Hall cake stall?",
+      "scripthub.example Linen ledger | Weights, folios 16 to 21"
+    ],
+    "groups": [
+      [
+        2,
+        3,
+        12,
+        20,
+        31,
+        47
+      ],
+      [
+        4,
+        13,
+        26,
+        44
+      ],
+      [
+        6,
+        30
+      ],
+      [
+        16,
+        17,
+        18
+      ],
+      [
+        27,
+        39
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Swimming lessons",
+        "sites": [
+          "deepend.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Linen ledger transcription",
+        "sites": [
+          "scripthub.example"
+        ],
+        "join": [
+          11,
+          36,
+          48
+        ]
+      },
+      {
+        "name": "Packing materials",
+        "sites": [
+          "nestcart.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Potting bench",
+        "sites": [
+          "cutgarden.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Homemade kites",
+        "sites": [
+          "skystring.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cometbud L pairing",
+        "sites": [
+          "phoneroom.example"
+        ],
+        "join": [
+          9,
+          22,
+          23
+        ]
+      },
+      {
+        "name": "Meeting notes",
+        "sites": [
+          "pinpatch.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Spoken word poetry",
+        "sites": [
+          "voicering.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bracken Mere dives",
+        "sites": [
+          "brackendive.example"
+        ],
+        "join": [
+          33,
+          34,
+          45
+        ]
+      },
+      {
+        "name": "Timber suppliers",
+        "sites": [
+          "sawline.example"
+        ],
+        "join": []
+      }
+    ],
+    "free": [
+      21
+    ],
+    "preferences": "Put the Orchard Hall bake sale, raffle and bunting together. Leave all job searches out."
+  }
+]

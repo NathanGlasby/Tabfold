@@ -1,0 +1,1188 @@
+[
+  {
+    "id": "crowd-b-01",
+    "tabs": [
+      "samplemast.example Rigging a square sail on a model ship",
+      "dibbleglass.example Winter opening times at the glasshouse",
+      "folioarch.example Which papers fold well for Japanese stab binding?",
+      "stoolworks.example Can you replace a woven seat without taking off the rails?",
+      "mirthrelay.example The daily riddle",
+      "launchtray.example Small regatta buoys for radio sailing",
+      "rivetecho.example Fix a slipping drive belt on a cassette deck",
+      "paperfang.example Yotsume toji | A four-hole sewing pattern",
+      "skybriar.example A calendar of meteor showers for beginners",
+      "rowmarked.example Reweaving a stool with Danish cord",
+      "argoloom.example Why is there a gap at the top of my warp?",
+      "tidefolio.example Beacon Quay tide predictions",
+      "frameandcord.example L-shaped nails for Danish paper cord seats",
+      "covebooks.example Tiny Books | A history of miniature atlases",
+      "bloomfieldnote.example How to take cuttings from a Christmas cactus",
+      "pagecart.example Awls and linen thread for Japanese bookbinding",
+      "howlish.example Listen to a tawny owl",
+      "deckdoctors.example A comparison of cassette deck belt kits",
+      "windpantry.example Rice and lemon tray bake",
+      "mapreader.example West Reach cycle path diversions",
+      "printborrow.example Four-hole stab binding template for A5 pages",
+      "hillclock.example What time does the hill lift close today?",
+      "paperpylon.example Why do some newspapers use pink paper?",
+      "seatcraft.example How much paper cord do I need to seat a footstool?",
+      "plankhouse.example Model ship rigging thread, dark tan",
+      "starledger.example Watch the Perseids without a telescope"
+    ],
+    "groups": [
+      [
+        3,
+        8,
+        16,
+        21
+      ],
+      [
+        9,
+        26
+      ]
+    ],
+    "fresh": [
+      8,
+      14,
+      19,
+      21,
+      26
+    ]
+  },
+  {
+    "id": "crowd-b-02",
+    "tabs": [
+      "trussdesk.example Cut list for a rolling scenery flat",
+      "bookroost.example Reserving a study carrel",
+      "swardcup.example Croquet lawns open for the summer league",
+      "orbitcase.example Cleaning corrosion from a vintage slide rule",
+      "striplight.example Warm white versus daylight light boxes for transparencies",
+      "ruralride.example Does the orchard shuttle take bicycles?",
+      "fiddlenut.example Cross-tuning a fiddle for old-time tunes",
+      "glazeplain.example Test tiles for a blue celadon glaze",
+      "trailbranch.example How to walk the complete West Loom towpath",
+      "stageparcel.example Locking swivel castors for stage scenery",
+      "fablebuzz.example The Thursday crossword",
+      "tiptoeprint.example Unmounted 35 mm slides on a flatbed scanner",
+      "albumgate.example Exhibition | Looking up at the city",
+      "repaircircle.example Stiff cursor on a pocket slide rule",
+      "countryticket.example Sunday admission to the shearers' museum",
+      "earthtrunk.example Where can I refill a pot of soft soap?",
+      "rowboatbell.example Coxing calls for a standing start",
+      "foldferry.example Fold a paper boat that floats",
+      "plainfireshop.example Copper and iron test series for celadon",
+      "brassdesk.example What does a stage brace screw into?",
+      "heatherdept.example Past winners of the millpond essay prize",
+      "pocketscale.example Converting cups of flour to grams",
+      "waxedpaper.example Mounting colour slides for scanning",
+      "cuehive.example Calendar of public lectures",
+      "croquetjar.example Sign up for the doubles croquet league",
+      "tinbarrow.example Preparing a cyanotype on cotton",
+      "porchclock.example The history of the ringing clock",
+      "openwing.example Identify common garden hoverflies by their markings",
+      "caliperforge.example Replacement cursor glass for slide rules",
+      "linseedway.example How long does a mixed tin of paint keep?",
+      "projectorshed.example Scan a carousel of old slides at home",
+      "stridecourt.example Practice hoops for association croquet",
+      "fizzlemind.example Walkthrough for today's hexagon puzzle",
+      "calderprop.example Reusable plywood flats with removable feet",
+      "woodshade.example Choosing fast-growing trees for a small courtyard",
+      "risinglamp.example Do I need a light box to sort my slides?",
+      "cottonpod.example How to expose a cyanotype tote bag outdoors",
+      "tunnelnews.example Weekend closure of the viaduct",
+      "festivalrecord.example Interview with a silent film accompanist",
+      "bluebench.example Rinsing a cyanotype on fabric without losing detail",
+      "marshloom.example How to tell bulrush and reedmace apart",
+      "boardscenery.example Stage flats | Sample plans and dimensions",
+      "biscuitbook.example Sliced rye crackers with caraway",
+      "fieldpeep.example Hoverflies or bees? A photo key"
+    ],
+    "groups": [
+      [
+        26,
+        37,
+        40
+      ],
+      [
+        28,
+        44
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Lighting for interviews",
+        "sites": [
+          "pinspotters.example",
+          "frontalsoft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Garden compost",
+        "sites": [
+          "greenlooping.example",
+          "crumbgarden.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Celadon tests",
+        "sites": [
+          "glazeplain.example",
+          "claychart.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Museum passes",
+        "sites": [
+          "turngate.example",
+          "forecourtclub.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Slide rule repair",
+        "sites": [
+          "caliperforge.example",
+          "mathsticks.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Spinning wool",
+        "sites": [
+          "whorlfield.example",
+          "spindletrail.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Local elections",
+        "sites": [
+          "votingbay.example",
+          "parishpapers.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Falconry displays",
+        "sites": [
+          "glovewing.example",
+          "eyriefair.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Glider club",
+        "sites": [
+          "glidershore.example",
+          "runwayhut.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Old tram routes",
+        "sites": [
+          "towntracks.example",
+          "ridearchive.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Leather stamps",
+        "sites": [
+          "stampflank.example",
+          "leathernest.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bluegrass fiddle",
+        "sites": [
+          "fiddlenut.example",
+          "openstringhour.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Garden croquet league",
+        "sites": [
+          "swardcup.example",
+          "croquetjar.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Fish markets",
+        "sites": [
+          "quayrates.example",
+          "silverscale.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Midwinter swims",
+        "sites": [
+          "coldlap.example",
+          "icepier.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Beech workbench",
+        "sites": [
+          "solidbeams.example",
+          "workhold.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Scenic flats",
+        "sites": [
+          "trussdesk.example",
+          "boardscenery.example"
+        ],
+        "join": [
+          1,
+          10,
+          20,
+          34,
+          42
+        ]
+      },
+      {
+        "name": "Roller hockey",
+        "sites": [
+          "wheelcourt.example",
+          "pucknet.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Spoon carving",
+        "sites": [
+          "spoontrail.example",
+          "cutbowl.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bat walks",
+        "sites": [
+          "duskstation.example",
+          "rosswoodevents.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Solar eclipses",
+        "sites": [
+          "suncord.example",
+          "shadetable.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Narrowboat moorings",
+        "sites": [
+          "ironbollard.example",
+          "canalkeeps.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Circuit bending",
+        "sites": [
+          "clippedsound.example",
+          "voltbits.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Scanning old slides",
+        "sites": [
+          "tiptoeprint.example",
+          "lighttray.example"
+        ],
+        "join": [
+          5,
+          12,
+          23,
+          31,
+          36
+        ]
+      }
+    ],
+    "fresh": [
+      1,
+      6,
+      23,
+      30,
+      37,
+      42,
+      44
+    ]
+  },
+  {
+    "id": "crowd-b-03",
+    "tabs": [
+      "saddlecloud.example Overnight care for a leather bicycle saddle",
+      "greenpolish.example A comparison of saddle conditioners",
+      "emptyhinge.example Why a folding bicycle keeps creaking",
+      "roadpatch.example Are these cracks on my leather saddle normal?",
+      "blueribbonbox.example Blue ribbon results for the orchard show",
+      "jetthread.example Choosing fabric for a roll-up knitting needle holder",
+      "sewcranberry.example Needle roll with twelve pockets | Free pattern",
+      "selvagepark.example Stitch a quilted organiser for circular needles",
+      "needleplush.example How wide should the ties on a knitting needle roll be?",
+      "hollowfen.example Marsh boardwalk closed for repairs this week",
+      "seasonlamp.example Where to watch the lantern parade",
+      "fathomtype.example Understanding the parts of a depth chart",
+      "canaljewels.example Tickets for the winter lantern walk",
+      "sugarreef.example Why does fudge go grainy?",
+      "brightmoor.example The lantern parade street closures in full",
+      "dwarfpot.example Repotting a miniature elm in spring",
+      "bonsaiforest.example Soil mix for a Chinese elm bonsai",
+      "gravelgarden.example Cutting back elm roots before repotting",
+      "sortpanel.example How to alphabetise a column with blank cells",
+      "chessrobin.example Three ways to defend against the Fried Liver Attack",
+      "gambitcart.example Fried Liver Attack | Play the defence",
+      "squarereview.example Is the Fried Liver sound at club level?",
+      "nestchess.example Two Knights Defence move order",
+      "emberstack.example Smoked paprika in a bean stew",
+      "purecurl.example How often are local snow reports updated?",
+      "grottoink.example Painting cloud shadows in gouache",
+      "bluepigment.example Keeping gouache from cracking in a travel palette",
+      "summerchalk.example Gouache skies with just three colours",
+      "tickhive.example Current time in each time zone",
+      "earlyroar.example Announcing the new stand-up season",
+      "muffleradio.example A weekly roundup of shortwave broadcasts",
+      "stovetooth.example White bean stew with pickled peppers",
+      "shortband.example Pocket radios for shortwave listening",
+      "ironkettle.example Make a bean and barley stew in one pot"
+    ],
+    "groups": [],
+    "fresh": [
+      10,
+      19,
+      25,
+      29,
+      30
+    ]
+  },
+  {
+    "id": "crowd-b-04",
+    "tabs": [
+      "waveshuttle.example A single ticket for a foot passenger",
+      "lintelpad.example Wooden window details in miniature",
+      "cartwheelzone.example Inline skates",
+      "stagetune.example A brief introduction to stage monitors",
+      "berrybranch.example Apricot trees on dwarf rootstocks",
+      "novagrid.example Letter grid of the day",
+      "hillscoop.example Cross-country skiing in spring",
+      "brambledeck.example Ten tips on straining fruit juice",
+      "lintelpad.example How to cut a door in basswood",
+      "hillbarrel.example Chestnut barrel planters",
+      "castglass.example A guide to poured glass",
+      "hillscoop.example Snow on the ridge | Live webcams",
+      "rippleframe.example Free pattern for a sleeveless top",
+      "capsandenvelopes.example Water-soluble ink refills",
+      "stagetune.example Front fill placement",
+      "berrybranch.example Caring for young plum trees",
+      "tonefield.example Short film showtimes",
+      "lintelpad.example Building a scale railway cottage",
+      "millcoast.example Wind readings at the north pier",
+      "novagrid.example Weekend word ladder",
+      "stagetune.example Shop for folding music stands",
+      "pulsepot.example The physics of the pressure cooker",
+      "waveshuttle.example Crossing times this afternoon",
+      "sprightrain.example Thornless gooseberry varieties",
+      "tidepin.example Our favourite start-of-season sailing gloves",
+      "coalglass.example Membership benefits",
+      "hillscoop.example East slope trail conditions",
+      "cartwheelzone.example Replacement skate wheels",
+      "trambird.example New routes through the old market",
+      "bushcoat.example Find a local walking group",
+      "castglass.example Opening day at the furnace",
+      "midorchid.example Conservatory hours for the holidays",
+      "waveshuttle.example The view from the upper deck",
+      "plumfan.example Learn to dance the waltz",
+      "stagetune.example Foldback speakers for a cafe stage",
+      "bonechina.example A guide to backstamps",
+      "waxhorn.example How to build a nest box",
+      "flaxclock.example Table linen by the metre"
+    ],
+    "groups": [
+      [
+        1,
+        23,
+        33
+      ],
+      [
+        4,
+        15,
+        21,
+        35
+      ],
+      [
+        11,
+        31
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Mountain reports",
+        "sites": [
+          "hillscoop.example"
+        ],
+        "join": [
+          7,
+          12,
+          27
+        ]
+      },
+      {
+        "name": "Model houses",
+        "sites": [
+          "lintelpad.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Ice dance",
+        "sites": [
+          "bladeparty.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Orchard trees",
+        "sites": [
+          "berrybranch.example",
+          "sprightrain.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      4,
+      6,
+      17,
+      27,
+      31,
+      33,
+      36
+    ],
+    "titles": false,
+    "preferences": "Only group tabs from the same site. Leave novagrid.example on its own."
+  },
+  {
+    "id": "crowd-b-05",
+    "tabs": [
+      "linumrouge.example Teinture à l’indigo sur lin | Premier bain",
+      "mercadoonda.example Horario del mercado de invierno",
+      "bulleslentes.example Pourquoi mon levain de seigle ne monte plus",
+      "mondelio.example Carta de constelaciones del hemisferio sur",
+      "quartodecor.example Como tingir linho com índigo natural",
+      "grainetmiette.example Rafraîchir un levain de seigle oublié au réfrigérateur",
+      "lagunadisco.example História do disco de vinil azul",
+      "deltalumiere.example Départs de la navette fluviale",
+      "tresfaros.example Sendero de los Tres Faros | Mapa y etapas",
+      "avoinebleue.example Cannelle ou vanille dans le riz au lait ?",
+      "azulesvivos.example Cómo fijar el índigo en tela de lino",
+      "ondasul.example Bilhetes para a sessão das seis",
+      "lanternhill.example Three Lighthouses coastal trail | Water stops and shelters",
+      "krumenbriefe.example Roggensauerteig aus dem Kühlschrank wiederbeleben",
+      "lacourbe.example Un carnet de croquis pour le train",
+      "tressalinas.example Albergues en la ruta de los Tres Faros",
+      "astrovent.example Cómo encontrar la Cruz del Sur",
+      "cobaltfern.example How many dips does linen need in an indigo vat?",
+      "atelierbruine.example Restaurer le cannage d’une chaise",
+      "cineoliva.example Ciclo de cortometrajes al aire libre",
+      "labrisa.example ¿Se puede recorrer la ruta de los Tres Faros en dos días?",
+      "bretzelmatin.example Une semaine de menus végétariens",
+      "orbefroid.example Calendrier des pluies d’étoiles",
+      "panenrama.example Cómo reactivar la masa madre de centeno",
+      "metroazul.example Desvíos del tranvía por obras",
+      "brettspielwiese.example Spielregeln für Mühle",
+      "limontram.example Confitura de limón con piel",
+      "girassolazul.example Amostras de linho tingido com índigo",
+      "lunesucre.example Compote de pommes et de poires",
+      "matizsol.example Dudas sobre el uso de la tilde en «aún»",
+      "ruechardon.example Fournitures pour refaire un siège en rotin",
+      "peuplierest.example Les arbres au bord du canal",
+      "levurebrune.example Quel ratio pour réveiller un levain de seigle ?"
+    ],
+    "groups": [
+      [
+        1,
+        5,
+        11,
+        18,
+        28
+      ],
+      [
+        3,
+        6,
+        14,
+        24,
+        33
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Ruta de los Tres Faros",
+        "sites": [
+          "tresfaros.example",
+          "marcamino.example"
+        ],
+        "join": [
+          9,
+          13,
+          16,
+          21
+        ]
+      },
+      {
+        "name": "Astronomía",
+        "sites": [
+          "astrovent.example",
+          "brujulanoche.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cannage de chaise",
+        "sites": [
+          "chaiseclaire.example",
+          "atelierbruine.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      5,
+      8,
+      13,
+      18,
+      24,
+      26,
+      30
+    ]
+  },
+  {
+    "id": "crowd-b-06",
+    "tabs": [
+      "mapstitch.example Exporting a walking route as a GPX track",
+      "clifftile.example Shaded relief map of the northern escarpment",
+      "pivotplace.example Where can I find a bellows for a 6x6 folder?",
+      "grownfield.example Potting up the first chilli seedlings",
+      "humlevel.example Why there is a hum when I touch my guitar strings",
+      "stitchbarge.example Blackout fabric for camera bellows",
+      "meadowplay.example Community theatre auditions this autumn",
+      "norfolknotch.example A walker’s guide to old boundary stones",
+      "southscriber.example Setting line breaks in a narrow column",
+      "hollowbird.example Free plans for a swift nesting brick",
+      "trunkbell.example The lost property desk is moving",
+      "scrollcup.example Exhibition posters from port towns",
+      "toadstoolprint.example Print a folded pocket map at true scale",
+      "strumbowl.example Grounding the bridge on a solid body guitar",
+      "pitglass.example Do pepper seedlings need a bigger pot?",
+      "trimbox.example Imposing a single-sheet eight-page zine",
+      "hemlockramp.example Field trip to the old quarry",
+      "neststone.example Where in the wall should a swift brick go?",
+      "runnelnotes.example The old millrace in twelve photographs",
+      "ribbonstep.example Open practice for tap dancers",
+      "magnetpetal.example How to shield a guitar pickup cavity with copper foil",
+      "twigknob.example Pegs and washers for a concertina strap",
+      "manualflood.example Making paper patterns for tapered camera bellows",
+      "sunlitparade.example Tickets for the summer brass band contest",
+      "tallthimble.example One-page zine folding guide",
+      "ridgecargo.example Can I check a kayak on the island train?",
+      "boxwind.example Concertina bellows replacement costs",
+      "squareclock.example When can I see the town hall clock mechanism?",
+      "mayfrost.example Chilli plants | When to move outdoors",
+      "dockjournal.example A new ferry terminal for the eastern quay",
+      "cloudlawn.example The swift brick survey | A decade of nesting records",
+      "shiftindex.example Rolling twelve-month average in a spreadsheet",
+      "chamberlift.example How to make a practice mute for a trombone",
+      "brightbit.example Most common causes of electric guitar buzz",
+      "softsand.example Long jump qualifying tables",
+      "versebottle.example Template for a one-sheet comic, eight panels",
+      "cinderrail.example Cast iron railway mileposts at auction",
+      "floatindigo.example A quiet guide to reservoir kayaking",
+      "frameplait.example Testing folding camera bellows for pinholes",
+      "pathsprout.example Chilli seedling leaves turning pale",
+      "arclampbox.example Evening classes in stage lighting",
+      "twillwake.example Find the right size sprayskirt for a touring kayak",
+      "newstandpaper.example Folding a mini zine | Where to cut the centre slit",
+      "ropemill.example Woven cotton straps for English concertinas",
+      "grainrelay.example What the recycling symbols on cartons mean",
+      "mapsieve.example Join two GPX tracks without changing their timestamps",
+      "copperhush.example How to check guitar shielding for continuity",
+      "speedgarden.example How to read a wind rose",
+      "chalkspire.example Installing swift nest boxes under the eaves",
+      "crookedpine.example What is the oldest tree in the valley?",
+      "frameplait.example Folding camera bellows repair with thin leather patches",
+      "halfturnpress.example Why my zine prints upside down on one side",
+      "eastdockclub.example Book the kayak launch for a weekend",
+      "creekangle.example Import GPX files into the trail planner",
+      "pennantview.example How to read naval signal flags",
+      "nestingledger.example Swifts and new builds | A catalogue of integrated nest bricks"
+    ],
+    "groups": [
+      [
+        16,
+        25,
+        36,
+        43,
+        52
+      ],
+      [
+        5,
+        14,
+        21,
+        34,
+        47
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Kayaking",
+        "sites": [
+          "eastdockclub.example",
+          "stillpaddle.example"
+        ],
+        "join": [
+          26,
+          38,
+          42,
+          53
+        ]
+      },
+      {
+        "name": "Brass band fixtures",
+        "sites": [
+          "bellbrass.example",
+          "bandentry.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "GPX routes",
+        "sites": [
+          "mapstitch.example",
+          "trackdraft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Printmaking classes",
+        "sites": [
+          "woodblockweek.example",
+          "copperink.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Local history walks",
+        "sites": [
+          "oldestone.example",
+          "villagetread.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Dinghy parts",
+        "sites": [
+          "fairleads.example",
+          "smallcentreboard.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Chilli seedlings",
+        "sites": [
+          "grownfield.example",
+          "pitglass.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Music theory",
+        "sites": [
+          "musicbracket.example",
+          "intervalgarden.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Illustrated poetry",
+        "sites": [
+          "reedquill.example",
+          "pondverse.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Pinhole photography",
+        "sites": [
+          "needlephoto.example",
+          "boxcamera.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Concertina spares",
+        "sites": [
+          "boxwind.example",
+          "twigknob.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Map projections",
+        "sites": [
+          "chartglobe.example",
+          "flattenworld.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Cloud types",
+        "sites": [
+          "windcanvas.example",
+          "skyswatch.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Repairing folding cameras",
+        "sites": [
+          "pivotplace.example",
+          "frameplait.example"
+        ],
+        "join": [
+          3,
+          6,
+          23,
+          39,
+          51
+        ]
+      },
+      {
+        "name": "Acoustic guitar repertoire",
+        "sites": [
+          "twelvestringset.example",
+          "fretworkshop.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Food hall opening",
+        "sites": [
+          "townfare.example",
+          "samplestall.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Moorland orchids",
+        "sites": [
+          "moorpetal.example",
+          "slenderstem.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Dance shoes",
+        "sites": [
+          "lacesole.example",
+          "woodtap.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Timber sheds",
+        "sites": [
+          "groovedroof.example",
+          "gabledbarn.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Roadside wildflowers",
+        "sites": [
+          "vergecolour.example",
+          "roadflower.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Postcard collecting",
+        "sites": [
+          "carteshelf.example",
+          "oldtownview.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Work gloves",
+        "sites": [
+          "craftmitten.example",
+          "handspan.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Mine railway maps",
+        "sites": [
+          "railribbon.example",
+          "cuttingbank.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Milk glass",
+        "sites": [
+          "daisywhite.example",
+          "pressedsugar.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Gym floor repairs",
+        "sites": [
+          "woodenstride.example",
+          "beechseal.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Rod puppets",
+        "sites": [
+          "paperactor.example",
+          "puppetloft.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Paddock gates",
+        "sites": [
+          "fivebargate.example",
+          "latchtrader.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bird songs",
+        "sites": [
+          "noteflock.example",
+          "grasswren.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Swiss tournament draws",
+        "sites": [
+          "roundscore.example",
+          "pairingspot.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Swift nesting sites",
+        "sites": [
+          "neststone.example",
+          "swiftgable.example"
+        ],
+        "join": [
+          10,
+          18,
+          31,
+          49,
+          56
+        ]
+      }
+    ],
+    "fresh": [
+      6,
+      11,
+      16,
+      21,
+      26,
+      34,
+      35,
+      39,
+      45,
+      49,
+      53,
+      56
+    ]
+  },
+  {
+    "id": "crowd-b-07",
+    "tabs": [
+      "bowcord.example Fitting a new string to a recurve bow",
+      "bowcord.example Finding brace height after restringing",
+      "tenorleaf.example What size reed fits a bass clarinet?",
+      "halfrhythm.example Bass clarinet mouthpieces for jazz",
+      "soundhut.example Choosing a ligature for a bass clarinet",
+      "pointpin.example Finger tabs for recurve archery",
+      "highseal.example Wrapping a parcel with a satin bow",
+      "fibreplains.example How to clean the shuttle race on a sewing machine",
+      "sewingplate.example Why is my bobbin thread looping?",
+      "southwharf.example Bass fishing from the harbour wall",
+      "cargoeye.example Marking port and starboard on a model tug",
+      "capstanclub.example Scale tugboat plans",
+      "buttonreed.example Bobbin case tension on a vintage machine",
+      "waxworkhill.example Make a plaster cast of a leaf",
+      "coldharbour.example City shuttle bus timetable",
+      "fineflake.example Best plaster for making botanical reliefs",
+      "shallowdawn.example Mix plaster for a leaf mould",
+      "brassknuckleprint.example Model boat fenders made from miniature tyres",
+      "wildverb.example A dictionary of irregular verbs",
+      "pentick.example The weekend crossword",
+      "applepearl.example Poached pears with cardamom"
+    ],
+    "groups": [],
+    "existing": [
+      {
+        "name": "Recurve archery",
+        "sites": [
+          "bowcord.example",
+          "shafttarget.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Bass clarinet",
+        "sites": [
+          "soundhut.example",
+          "clarinetline.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Sewing machine repair",
+        "sites": [
+          "sewingplate.example",
+          "shuttleworks.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Model tug build",
+        "sites": [
+          "capstanclub.example",
+          "tinypropeller.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Botanical plaster casting",
+        "sites": [
+          "fineflake.example",
+          "petalprints.example"
+        ],
+        "join": []
+      },
+      {
+        "name": "Racing pigeons",
+        "sites": [
+          "tumblerloft.example",
+          "skyreturns.example"
+        ],
+        "join": []
+      }
+    ],
+    "fresh": [
+      7,
+      10,
+      15,
+      19
+    ]
+  },
+  {
+    "id": "crowd-b-08",
+    "tabs": [
+      "whatwhen.example pool table cloth speed comparison",
+      "cuecraft.example Worsted or napped cloth for an eight-foot table?",
+      "nookstore.example 8 ft pool table felt, slate blue",
+      "dailyparchment.example How a swimming pool became a concert hall",
+      "reelwindow.example Stretching pool cloth at the corners | Watch",
+      "cloudwick.example Air quality today",
+      "pebblesky.example How can you tell if a rock is a meteorite?",
+      "pocketmuseum.example Meteorites and their lookalikes",
+      "whatwhen.example village cinema matinee times",
+      "whatwhen.example how do I test a possible meteorite for nickel",
+      "pebblestack.example Common meteorite mistakes | Slag and magnetite",
+      "brighttape.example When did the small cassette come out?",
+      "goldflute.example A short history of the piccolo",
+      "nookstore.example Carbon paper, pack of twelve sheets",
+      "localpaperback.example The Last Tollgate | Paperback and audio editions",
+      "reelwindow.example Move a beehive a few metres without losing the foragers",
+      "swarmdesk.example Seasonal guide to relocating a hive",
+      "pocketmuseum.example The ancient trade in beeswax",
+      "reedbankarts.example Watercolour classes at the old market",
+      "amberapiary.example Do I have to shut the entrance before I move my bees?",
+      "kioskroute.example The market tram runs every eight minutes",
+      "nestprint.example Free public lectures on medieval manuscripts",
+      "dailyparchment.example Results from the weekend road race",
+      "whatwhen.example how to shorten a blind to fit a narrow window",
+      "longshade.example Cut a roller blind down to size",
+      "crayonfold.example An illustrated guide to sundials",
+      "woodboxdaily.example Why cheap picture frames buckle",
+      "townstage.example The Winter Engine returns for a second season",
+      "reelwindow.example Trimming the width of a roller shade | Fabric and tube",
+      "nookstore.example Replacement end caps for roller blinds",
+      "browncase.example How to resize an old felt hat",
+      "hammerpost.example Steam and stretch the crown of a felt hat",
+      "felthill.example Find your hat block size",
+      "whatwhen.example felt hat stretching tool",
+      "midnightfan.example Blue hour calculator",
+      "zorbette.example Treats for a rainy afternoon | Fruit ices",
+      "tallyboard.example How to score a frame of straight pool",
+      "stairspoon.example What to expect on a guided tour of the lighthouse",
+      "narrowstep.example Do hats shrink back after stretching?",
+      "patchlight.example Make a contact sheet from a folder of pictures"
+    ],
+    "groups": [
+      [
+        1,
+        2,
+        3,
+        5
+      ],
+      [
+        7,
+        8,
+        10,
+        11
+      ],
+      [
+        16,
+        17,
+        20
+      ],
+      [
+        24,
+        25,
+        29,
+        30
+      ],
+      [
+        31,
+        32,
+        33,
+        34,
+        39
+      ]
+    ],
+    "free": [
+      18,
+      37
+    ]
+  },
+  {
+    "id": "crowd-b-09",
+    "tabs": [
+      "stonecoil.example Water features for shallow garden ponds",
+      "pumpstorey.example Calculate the head height of a pond fountain",
+      "grayneedle.example Visible mending for a worn-out jumper",
+      "spritzday.example Solar fountain pumps for small ponds",
+      "inkcommunity.example New puzzle for Friday | Ring words",
+      "bluegrate.example Fixing rust on an enamel camping mug",
+      "cloudneedle.example How to darn thin elbows on a wool jumper",
+      "daylightmark.example When does the night market start?",
+      "needleknit.example Which darning mushroom fits a sleeve?",
+      "mathpine.example Practice sheets for long division",
+      "camptrivet.example Can a chipped enamel mug be repaired?",
+      "paperengine.example The blind embossing press in action",
+      "spindlelight.example Reinforce a jumper elbow with duplicate stitch",
+      "printdome.example How thick should paper be for blind embossing?",
+      "wordchequer.example Today’s hidden-word puzzle",
+      "needleknit.example Wool to match the gauge of a damaged sweater",
+      "inkcommunity.example Members compare their favourite embossing presses",
+      "vistafoot.example Skatepark map and opening times",
+      "reliefworks.example Five sample blind embossed cards",
+      "moorsmile.example A summer festival of folk tales",
+      "waterlens.example How to keep algae out of a solar fountain",
+      "clockskip.example Practice drills for a faster mile",
+      "casualknot.example Rock climbing knots for beginners",
+      "gullshore.example How a lighthouse clocks the hours",
+      "fieldtime.example Training plan for a six-minute mile",
+      "foldedolive.example Savoury scones with sweetcorn and olives",
+      "reliefworks.example Blind embossing dies for a hand press",
+      "plinthbar.example Recurring exhibitions at the print gallery",
+      "pacefruit.example Mile repeats and recovery times"
+    ],
+    "groups": [
+      [
+        1,
+        2,
+        4,
+        21
+      ],
+      [
+        3,
+        7,
+        9,
+        13,
+        16
+      ],
+      [
+        12,
+        14,
+        19,
+        27
+      ]
+    ],
+    "existing": [
+      {
+        "name": "Print gallery visits",
+        "sites": [
+          "plinthbar.example",
+          "studiowheel.example"
+        ],
+        "join": [
+          28
+        ]
+      },
+      {
+        "name": "School maths resources",
+        "sites": [
+          "mathpine.example",
+          "numberschool.example"
+        ],
+        "join": [
+          10
+        ]
+      },
+      {
+        "name": "Word puzzles",
+        "sites": [
+          "wordchequer.example",
+          "puzzledaily.example"
+        ],
+        "join": [
+          15
+        ]
+      },
+      {
+        "name": "Running a faster mile",
+        "sites": [
+          "pacefruit.example",
+          "tracktarget.example"
+        ],
+        "join": [
+          22,
+          25,
+          29
+        ]
+      }
+    ],
+    "preferences": "Make new groups only for topics with at least three pages. Singles can join existing groups. Keep inkcommunity.example loose."
+  }
+]

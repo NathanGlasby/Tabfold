@@ -6,12 +6,18 @@ import Darwin
 
 @MainActor
 final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate, NSMenuItemValidation {
+    /// The standalone demo and the regular app use the very same binary.
+    /// Choose the sample environment before starting any live services.
+    static func usesSamples(bundleID: String?, arguments: [String]) -> Bool {
+        bundleID == "app.tabfold.macos.demo" || arguments.contains("--demo")
+    }
+    private let demo = TabfoldDelegate.usesSamples(bundleID: Bundle.main.bundleIdentifier, arguments: CommandLine.arguments)
     private var item: NSStatusItem?
     private var panel: NSWindow?
     private var popover: NSPopover?
     private var popoverClosed = -Double.infinity
     private var outsideClicks: Any?
-    private let probe = ActivityProbe()
+    private lazy var probe = ActivityProbe()
     var runtime: Runtime!
     private var worn: Runtime.Look?
     private var looks: Task<Void, Never>?
@@ -19,6 +25,33 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let args = CommandLine.arguments
+        // These paths never construct a live Runtime, even if Tabfold is already running.
+        if args.contains("--verify-demo") {
+            Task { @MainActor in
+                do {
+                    try await Samples.verify()
+                    print(demo ? "Launch mode: sample tabs" : "Launch mode: regular app")
+                    print("Sample Preview, Undo, Pick Tabs, Find and site rules passed.")
+                    exit(0)
+                } catch {
+                    print("Sample check failed: \(error.localizedDescription)")
+                    exit(1)
+                }
+            }
+            return
+        }
+        if demo {
+            Task { @MainActor [self] in
+                let sample = await Sample.interactiveDemo()
+                runtime = sample.runtime
+                runtime.showWindow = { [weak self] pane in self?.show(pane) }
+                runtime.onScreen = { [weak self] in self?.windowShown == true }
+                setUpMenuBar()
+                runtime.start()
+                show(.overview)
+            }
+            return
+        }
         if let flag = args.firstIndex(of: "--gallery") {
             Task { @MainActor in await Samples.gallery(Array(args[(flag + 1)...])) }
             return
@@ -219,7 +252,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         add(runtime.undoTitle, #selector(undoGrouping(_:)), runtime.canUndoLatest).representedObject = runtime.organizer.latest?.entry
         menu.addItem(.separator())
         _ = add(runtime.organizer.memory.settings.enabled ? "Pause Automatic Grouping" : "Resume Automatic Grouping",
-                #selector(toggleGrouping), !runtime.organizer.unreadable && aware)
+                #selector(toggleGrouping), !runtime.organizer.settingsLocked && aware)
         _ = add("Settings…", #selector(settings))
         menu.addItem(.separator())
         _ = add("Quit Tabfold", #selector(NSApplication.terminate(_:))).target = NSApp
@@ -253,6 +286,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
             ("Paste", #selector(NSText.paste(_:)), "v", .command),
             ("Select All", #selector(NSText.selectAll(_:)), "a", .command)])
         let view = menu("View", [
+            ("Find a Tab…", #selector(findTab), "f", .command),
             ("Refresh", #selector(refresh), "r", .command),
             ("Organize Now", #selector(organize), "\r", .command),
             ("Show Sidebar", #selector(NSSplitViewController.toggleSidebar(_:)), "s", [.command, .control])])
@@ -270,6 +304,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case #selector(organize): runtime.canOrganize
+        case #selector(findTab): runtime.canFind && panel?.attachedSheet == nil
         case #selector(undoAnything): typing?.canUndo ?? (showsGrouping && runtime.canUndoLatest)
         default: true
         }
@@ -293,6 +328,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     @objc private func settings() { show(.settings) }
     @objc private func choosePane(_ sender: NSMenuItem) { show(Pane.allCases[sender.tag]) }
     @objc private func organize() { runtime.organize() }
+    @objc private func findTab() { runtime.find() }
     @objc private func undoGrouping(_ sender: NSMenuItem) { runtime.undo(sender.representedObject as? UUID) }
     @objc private func toggleGrouping() { runtime.toggle() }
     @objc private func refresh() { runtime.refresh() }
@@ -318,7 +354,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         let window = makeWindow(runtime: runtime)
         window.delegate = self
         window.center()
-        window.setFrameAutosaveName(frameName)
+        if !demo { window.setFrameAutosaveName(frameName) }
         panel = window
         return window
     }
@@ -338,7 +374,8 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
     func windowDidResignKey(_ notification: Notification) { runtime.saveWishes() }
 
     func windowWillClose(_ notification: Notification) {
-        runtime.saveWishes()
+        runtime.windowWillClose()
+        if demo { NSApp.terminate(nil); return }
         if popover == nil { runtime.forgetNote() }
         RunLoop.main.perform { MainActor.assumeIsolated { self.dropClosedWindow() } }
         // Without a window, Tabfold would hold on to the keyboard until the next click somewhere else.
