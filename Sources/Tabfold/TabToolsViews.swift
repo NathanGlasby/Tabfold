@@ -6,7 +6,7 @@ struct PauseControl: View {
 
     var body: some View {
         Group {
-            if runtime.organizer.memory.settings.enabled {
+            if runtime.organizer.settings.enabled {
                 Menu {
                     Button("15 Minutes") { runtime.pause(until: Date().addingTimeInterval(900)) }
                     Button("1 Hour") { runtime.pause(until: Date().addingTimeInterval(3600)) }

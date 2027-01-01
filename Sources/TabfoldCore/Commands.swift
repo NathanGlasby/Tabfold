@@ -199,6 +199,7 @@ public struct Readiness: Equatable, Sendable {
     public var block: Block?
     /// Tabs that shouldn't move now because they're busy, separate or missing.
     public var unavailable: Set<String>
+    public var busyMembers: Set<String> = []
     /// Tabs in a container, which has its own sign-ins. They never move.
     public var separate: Set<String>
     /// Present in the sidebar but absent from the more recent per-window tab list.
@@ -272,6 +273,7 @@ public struct Ardia: BrowserClient {
         let unknown = TabfoldError.unreachable("Ardia couldn’t confirm which tabs are ready.")
         guard state.status == 0, let all = try? JSONDecoder().decode([State].self, from: state.data) else { throw unknown }
         var unavailable = Set(space.tabs.map(\.id)), separate = Set<String>(), seen = Set<String>()
+        var busyMembers = space.memberIDs
         var active: State?, previous: State?
         for tab in all where tab.window == space.window && tab.profile == space.profile {
             guard !tab.id.isEmpty, seen.insert(tab.id).inserted else { throw unknown }
@@ -280,7 +282,10 @@ public struct Ardia: BrowserClient {
                 active = tab
             } else if tab.active == nil, tab.id == space.active { previous = tab }
             if tab.container != nil { separate.insert(tab.id) }
-            else if tab.loading == false, tab.playingAudio == false { unavailable.remove(tab.id) }
+            else if tab.loading == false, tab.playingAudio == false {
+                unavailable.remove(tab.id)
+                busyMembers.remove(tab.id)
+            }
         }
         // Older replies can omit the active flag. An explicit selection always wins over the earlier snapshot.
         guard let front = active ?? previous, let playing = front.playingAudio, let loading = front.loading else { throw unknown }
@@ -288,7 +293,9 @@ public struct Ardia: BrowserClient {
         let block: Readiness.Block? = window.miniaturized || !window.visible ? .hidden : window.pageFullScreen ? .fullScreen
             : playing ? .playing : loading ? .loading : nil
         let missing = space.memberIDs.union(space.tabs.map(\.id)).subtracting(seen)
-        return Readiness(block, unavailable: unavailable, separate: separate, missing: missing)
+        var result = Readiness(block, unavailable: unavailable, separate: separate, missing: missing)
+        result.busyMembers = busyMembers
+        return result
     }
 
     public func focus(_ tab: String) async throws -> Bool {

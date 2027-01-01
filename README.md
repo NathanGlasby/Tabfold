@@ -25,7 +25,7 @@ You'll need an Apple silicon Mac running macOS 26 or later. The app is signed lo
 
 1. Enable the command line tool and browser control in Ardia.
 2. [Download the latest release](https://github.com/NathanGlasby/Tabfold/releases/latest), unzip the macOS archive and drag `Tabfold.app` into Applications. If you're updating, quit Tabfold first.
-3. To use ChatGPT, sign in through the [Codex CLI](https://developers.openai.com/codex/cli/). In 1.4.0 you can also choose **Apple Intelligence** or **Site rules** under **Settings → Group with** and skip the sign-in.
+3. To use ChatGPT, sign in through the [Codex CLI](https://developers.openai.com/codex/cli/). You can also choose **Apple Intelligence** or **Site rules** under **Settings → Group with** and skip the sign-in.
 
 Open Tabfold and click the sheepdog in the menu bar. The first time Tabfold sees your windows, it leaves your tabs in place. Click **Organize Now** to sort them right away, even while automatic grouping is paused. To start Tabfold when you sign in, turn on **Open at login** in Settings.
 
@@ -61,9 +61,19 @@ If some tabs are in a window or profile Tabfold can't reach, it restores the oth
 
 </details>
 
+## New in 1.5.0
+
+- Turn on **Use separate settings** to use site rules in one Ardia profile and Apple Intelligence or ChatGPT in another. Each profile can have its own models, rules, wishes and timing. Pause, skipped sites and title sharing apply everywhere.
+- **Learn from corrections** is off by default. Turn it on, then undo a grouping or drag a tab out of a group Tabfold put it in. For 30 days, automatic AI runs in that profile avoid putting the same page back under the same group name. Manual requests and site rules still work. **Forget** clears the profile's corrections.
+- **Clean Up** appears in Overview when two eligible groups have matching names, ignoring capitalization and extra spaces. Review the tabs before merging. The larger group keeps its icon, color and position. No pages close. You can't undo a merge in Tabfold.
+- **Battery saver** spaces out sidebar checks. Low Power Mode does this too. Tabfold listens for changes while you use Ardia and falls back to timed checks if the event stream stops.
+- Turn on **Settings → Automatic updates** to check GitHub daily and install verified updates when Tabfold is idle. This is off by default. **Check Now** runs a single check. The first upgrade from 1.4 requires a manual download.
+
+With titles enabled, Tabfold looks for repository names in short page titles. It can reuse an existing project group and pick relevant groups even when the sidebar has more than 40. If a model fails and you have a fallback, automatic reviews can skip the failing model temporarily. **Organize Now** still tries your first choice.
+
 ## When Tabfold runs
 
-Tabfold checks the sidebar on your Mac about every 20 seconds while you use Ardia. These checks don't use AI. Once an hour, Tabfold reviews any changes using your chosen method.
+Tabfold checks the sidebar locally while you use Ardia. These checks don't use AI. Once an hour, Tabfold reviews any changes using your chosen method.
 
 Opening a tab or visiting a different site in the active tab counts as a change. In a window you open later, every tab counts as new. Reloading a page, switching tabs or getting a new page title doesn't trigger a review.
 
@@ -132,7 +142,7 @@ Tabfold filters common sensitive details from titles and group names, including 
 <details>
 <summary>Local storage and permissions</summary>
 
-Tabfold stores settings, site rules, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. Tab titles and full URLs stay out of this file. Click **Show in Finder** under Privacy to inspect it.
+Tabfold stores settings, site rules, skipped sites, tab IDs, site fingerprints, pending changes, recent run times and undo details in `~/Library/Application Support/Tabfold/memory.json`. The last 200 activity entries can include group names. The file also holds profile and correction fingerprints. Tab titles and full URLs stay out of this file. Click **Show in Finder** under Privacy to inspect it.
 
 If Tabfold can't read the file, it preserves the original and offers to start over. It carries over readable settings and excluded sites. If it can't recover them, it starts paused so you can set them again. If another copy of Tabfold changes the file, the older copy stops making changes. Quit both copies and reopen the one you want to use.
 
@@ -177,7 +187,9 @@ swift test
 Scripts/build.sh
 ```
 
-The build script signs `dist/Tabfold.app` locally.
+Swift Package Manager fetches Sparkle from its official GitHub release. The build script signs `dist/Tabfold.app` locally. You don't need an update signing key to build or test.
+
+For maintainers, `Scripts/updates.sh sign` uses the matching private key in the Mac's login Keychain. It builds the archive, generates the update feed and verifies both signatures locally. It doesn't publish anything. The ZIP, checksum and `appcast.xml` belong together on the corresponding GitHub release.
 
 The [grouping benchmark](Benchmarks/Grouping/README.md) includes 126 everyday examples and 31 busy windows with up to 64 loose tabs. Its default command checks the examples offline. Live model runs are optional.
 

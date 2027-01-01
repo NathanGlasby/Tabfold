@@ -11,7 +11,7 @@ struct SiteRuleList: View {
     }
 
     var body: some View {
-        ForEach(runtime.organizer.memory.settings.siteRules) { rule in
+        ForEach(runtime.organizer.settings.siteRules) { rule in
             HStack {
                 Image(systemName: rule.icon.symbol).frame(width: iconColumn).foregroundStyle(.secondary)
                 VStack(alignment: .leading, spacing: 2) {
@@ -100,7 +100,7 @@ struct SiteRuleSheet: View {
             let values = sites.components(separatedBy: CharacterSet.newlines.union(CharacterSet(charactersIn: ",")))
                 .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             let new = try SiteRule(id: rule?.id ?? UUID(), name: name, icon: icon, sites: values, enabled: rule?.enabled ?? true)
-            let current = runtime.organizer.memory.settings
+            let current = runtime.organizer.settings
             try new.validate(against: current.siteRules, excluding: current.excluded)
             runtime.edit { settings in
                 if let index = settings.siteRules.firstIndex(where: { $0.id == new.id }) {

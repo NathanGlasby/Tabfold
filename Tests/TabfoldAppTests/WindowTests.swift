@@ -226,7 +226,7 @@ struct WindowTests {
             window.setContentSize(NSSize(width: 760, height: 1500))
             await GhostWindow.pause()
             let switches = (window.contentView?.all(NSSwitch.self) ?? []).map(\.isEnabled)
-            #expect(switches == [true, true, true, true, true, works, true])
+            #expect(switches == [works, true, true, true, true, true, true, true, works, true])
         }
     }
 
@@ -269,7 +269,18 @@ struct WindowTests {
             window.setContentSize(NSSize(width: 760, height: 1500))
             await GhostWindow.pause()
             var changes: [[String]] = []
-            for control in window.contentView?.all(NSSwitch.self) ?? [] {
+            var controls = window.contentView?.all(NSSwitch.self) ?? []
+            if pane == .settings {
+                let profile = try #require(controls.first)
+                profile.performClick(nil)
+                await GhostWindow.pause()
+                #expect(app.organizer.hasProfileSettings)
+                app.separateSettings(false)
+                await GhostWindow.pause()
+                #expect(!app.organizer.hasProfileSettings)
+                controls = Array((window.contentView?.all(NSSwitch.self) ?? []).dropFirst())
+            }
+            for control in controls {
                 let before = app.organizer.memory.settings.switches
                 control.performClick(nil)
                 try await Task.sleep(for: .milliseconds(60))
@@ -281,7 +292,7 @@ struct WindowTests {
             return changes
         }
         // The last one is the login item, which a demonstration leaves alone.
-        #expect(try await flip(.settings) == [["automatic"], ["related"], ["several"], ["focus"], ["colors"], ["thaw"], []])
+        #expect(try await flip(.settings) == [["automatic"], ["related"], ["several"], ["focus"], ["learning"], ["colors"], ["saver"], ["thaw"], []])
         #expect(try await flip(.privacy) == [["titles"]])
     }
 }
@@ -289,7 +300,7 @@ struct WindowTests {
 private extension TabfoldCore.Settings {
     var switches: [String: Bool] {
         ["automatic": enabled, "related": checksRelated, "several": bursts, "focus": focus,
-         "colors": colorsGroups, "thaw": revealInThaw == true, "titles": shareTitles]
+         "learning": learnCorrections, "saver": batterySaver, "colors": colorsGroups, "thaw": revealInThaw == true, "titles": shareTitles]
     }
 }
 

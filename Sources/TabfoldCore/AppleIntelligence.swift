@@ -70,6 +70,7 @@ public struct AppleIntelligence: Sendable {
         var lines = ["Tabs:"] + request.tabs.map(line)
         lines += request.existing.isEmpty ? ["There are no existing groups."]
             : ["Existing groups:"] + request.existing.map { "- \($0.name) (\($0.sites.joined(separator: ", ")))" }
+        if let hint = request.projectHint { lines.append(hint) }
         let wishes = review.preferences.split(whereSeparator: \.isNewline).joined(separator: " ").prefix(Settings.preferenceLimit)
         if !wishes.isEmpty { lines.append("The person's own wishes, which come before the rules: \(wishes)") }
         return lines.joined(separator: "\n")
@@ -126,7 +127,7 @@ public struct AppleIntelligence: Sendable {
         if let excuse = Self.excuse(Self.state) { throw excuse }
         let deadline = ContinuousClock.now.advanced(by: .seconds(patience))
         return try await Self.fit(review) { part in
-            do { return try await Self.ask(part, until: deadline) }
+            do { return part.completingProjects(in: try await Self.ask(part, until: deadline)) }
             catch let error where Self.isTooLong(error) { return nil }
             catch let error as TabfoldError { throw error }
             catch {
@@ -142,10 +143,8 @@ public struct AppleIntelligence: Sendable {
     /// can only drop tabs from this selection, never bring in a different page.
     static func firstBatch(_ review: Review) -> Review {
         guard review.tabs.count > tabLimit else { return review }
-        var first = review
         let queue = Watch.priority(review.tabs, fresh: review.fresh, looked: review.previousLooks)
-        first.tabs = queue.prefix(tabLimit).sorted().map { review.tabs[$0] }
-        return first
+        return review.subset(queue.prefix(tabLimit).sorted())
     }
 
     /// Asks about as many tabs as there is room for, new ones first, and with half of them if that was still too much.
@@ -160,8 +159,7 @@ public struct AppleIntelligence: Sendable {
             room /= 2
             guard chosen.count != attempted else { continue }
             attempted = chosen.count
-            var part = review
-            part.tabs = chosen.map { review.tabs[$0] }
+            let part = review.subset(chosen)
             if let answer = try await ask(part) {
                 var result = Answer(groups: answer.groups.map { group in
                     var group = group

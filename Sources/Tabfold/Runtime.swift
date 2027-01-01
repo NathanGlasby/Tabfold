@@ -19,12 +19,17 @@ enum Pane: String, CaseIterable, Identifiable {
 @MainActor @Observable
 final class Runtime {
     let organizer: Organizer
+    let updates: AppUpdates
     let demonstration: Bool
     @ObservationIgnored let probe: any Surroundings
     @ObservationIgnored private let tools: () -> Executables
     @ObservationIgnored private let catalog: () async -> [Model]
     @ObservationIgnored private let apple: () -> AppleIntelligence.State
     @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private let events: ArdiaEvents?
+    @ObservationIgnored private var eventWake: Task<Void, Never>?
+    @ObservationIgnored private var browserChanged = false
+    @ObservationIgnored private var previousDisplay = -Double.infinity
     @ObservationIgnored private(set) var task: Task<Void, Never>?
     @ObservationIgnored private(set) var navigation: Task<Void, Never>?
     /// A context menu can outlive the page under the pointer. The tab's
@@ -92,7 +97,7 @@ final class Runtime {
     /// Only the regular app creates a live browser, settings store and model catalog.
     convenience init(probe: ActivityProbe) {
         self.init(organizer: Organizer(), demonstration: false, probe: probe, tools: Executables.installed,
-                  catalog: { await Codex().models() }, apple: { AppleIntelligence.state })
+                  catalog: { await Codex().models() }, apple: { AppleIntelligence.state }, events: ArdiaEvents())
     }
 
     /// A sample must provide its own environment. Omitting a model catalog
@@ -100,7 +105,8 @@ final class Runtime {
     init(organizer: Organizer, demonstration: Bool, thaw: Thaw = Thaw(),
          probe: any Surroundings, tools: @escaping () -> Executables,
          catalog: @escaping () async -> [Model] = { [] },
-         apple: @escaping () -> AppleIntelligence.State = { .unsupported }) {
+         apple: @escaping () -> AppleIntelligence.State = { .unsupported }, events: ArdiaEvents? = nil) {
+        self.updates = AppUpdates(enabled: !demonstration)
         self.organizer = organizer
         self.demonstration = demonstration
         self.thaw = thaw
@@ -108,6 +114,8 @@ final class Runtime {
         self.tools = tools
         self.catalog = catalog
         self.apple = apple
+        self.events = demonstration ? nil : events
+        self.events?.onChange = { [weak self] in self?.scheduleEventRead() }
         organizer.didGroup = { [weak self] message in self?.showCompletion(message) }
         findTools()
     }
@@ -115,7 +123,7 @@ final class Runtime {
     // MARK: Status
 
     var status: Status {
-        let settings = organizer.memory.settings
+        let settings = organizer.settings
         var value = Status(Status.Facts(phase: organizer.phase, trouble: organizer.trouble, missing: missing, connected: connected,
                                    enabled: settings.enabled, canOrganize: organizer.canOrganize, away: away,
                                    elsewhere: organizer.elsewhere, pending: organizer.pending, moving: organizer.waitingToMove,
@@ -218,7 +226,7 @@ final class Runtime {
         if completion != nil { return .complete }
         if byHand && organizer.phase.working { return .working }
         if missing != nil || (organizer.trouble != nil && !organizer.phase.working) { return .attention }
-        return organizer.memory.settings.enabled ? .brand : .paused
+        return organizer.settings.enabled ? .brand : .paused
     }
     /// The status item: its picture and what VoiceOver says about it.
     struct Look: Equatable { let icon: Glyph, words: String }
@@ -227,7 +235,7 @@ final class Runtime {
     private func findTools() {
         let installed = tools()
         // Without Codex, Apple Intelligence can still do the work.
-        let settings = organizer.memory.settings
+        let settings = organizer.settings
         let alone = settings.method != .chatGPT || (settings.usesAppleIntelligence && apple() == .ready)
         let found: Missing? = installed.ardia == nil ? .ardia : alone ? nil : installed.codex == nil ? .codex : installed.schema == nil ? .schema : nil
         if missing != found { missing = found }
@@ -239,11 +247,11 @@ final class Runtime {
     private var offered: [Model] = []
     /// What the person can pick from. Their own picks are always there, even if Codex can't be asked or no longer has them.
     var choices: [Model] {
-        let settings = organizer.memory.settings, known = offered.isEmpty ? [.luna] : offered
+        let settings = organizer.settings, known = offered.isEmpty ? [.luna] : offered
         return known + [settings.first, settings.second].compactMap { $0 }.filter { !known.contains($0) }
     }
     func findModels() async {
-        guard organizer.memory.settings.method == .chatGPT else { return }
+        guard organizer.settings.method == .chatGPT else { return }
         let found = await catalog()
         if !found.isEmpty { offered = found }
     }
@@ -297,7 +305,7 @@ final class Runtime {
         completion = nil
     }
 
-    var useThaw: Bool { organizer.memory.settings.revealInThaw == true }
+    var useThaw: Bool { organizer.settings.revealInThaw == true }
     var showThawSetting: Bool { demonstration || useThaw || thaw.installed() }
 
     func setThaw(_ enabled: Bool) {
@@ -310,7 +318,50 @@ final class Runtime {
 
     // MARK: Following Ardia
 
+    private var cadence: BrowserCadence {
+        BrowserCadence(saver: organizer.settings.batterySaver,
+                       lowPower: events != nil && ProcessInfo.processInfo.isLowPowerModeEnabled)
+    }
+
+    private func monitor(_ presence: Presence) {
+        guard let events else { return }
+        guard !quitting, connected, presence.awake, presence.frontmost, probe.attended,
+              missing == nil, organizer.settings.enabled || organizer.owesMoves else {
+            events.stop()
+            eventWake?.cancel()
+            eventWake = nil
+            browserChanged = false
+            return
+        }
+        let listening = events.listening
+        events.follow(tools().ardia)
+        // A new stream has no replay for changes made in the meantime.
+        if !listening && events.listening { browserChanged = true }
+    }
+
+    /// A fixed window bounds the number of reads without starving an active
+    /// browser. If a preview or a move gets in the way, the timer retries.
+    private func scheduleEventRead() {
+        guard !quitting, eventWake == nil else { return }
+        let policy = cadence
+        let elapsed = ProcessInfo.processInfo.systemUptime - previousScan
+        let delay = max(policy.coalesce, policy.minimum - elapsed)
+        eventWake = Task { [weak self] in
+            do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+            guard let self else { return }
+            eventWake = nil
+            browserChanged = true
+            tick()
+        }
+    }
+
     func start() {
+        updates.isIdle = { [weak self] in
+            guard let self else { return false }
+            return !quitting && task == nil && asked.isEmpty && !organizer.hasPendingChanges &&
+                !writing && draft == nil && !finding && !onScreen()
+        }
+        updates.start()
         probe.start()
         probe.onInterrupt = { [weak self] in
             guard let self, self.interruptible, !self.organizer.phase.moving else { return }
@@ -334,6 +385,7 @@ final class Runtime {
         let wasConnected = connected
         connected = probe.running
         away = !presence.frontmost
+        monitor(presence)
         if !connected || !presence.awake {
             navigation?.cancel()
             dismissChoices()
@@ -352,13 +404,28 @@ final class Runtime {
         let engaged = follow()
         guard task == nil, organizer.draft == nil, !finding else { return }
         let uptime = ProcessInfo.processInfo.systemUptime
+        let policy = cadence
         // A pause stops what is automatic. A plan the person asked for still gets its turn.
-        if engaged, connected, missing == nil, organizer.memory.settings.enabled || organizer.owesMoves {
-            guard uptime - previousScan >= 15 else { return }
+        if engaged, connected, missing == nil, organizer.settings.enabled || organizer.owesMoves {
+            let listening = events?.listening == true
+            let interval = policy.periodic(listening: listening, measuringFocus: organizer.settings.focus,
+                waiting: listening && (organizer.owesMoves || organizer.waitingToMove > 0 ||
+                    (organizer.upcoming?.at ?? .distantFuture) <= now))
+            guard uptime - previousScan >= (browserChanged ? policy.minimum : interval) else { return }
             previousScan = uptime
+            browserChanged = false
             begin(interruptible: true) { runtime in await runtime.organizer.check(.automatic) { runtime.probe.sample() } }
+        } else if engaged, connected, missing != .ardia, organizer.hasCustomProfiles,
+                  organizer.settings.enabled, uptime - previousScan >= policy.periodic(listening: false, measuringFocus: false, waiting: false) {
+            // A profile that needs Codex must not obscure a switch to local grouping.
+            previousScan = uptime
+            read()
         } else if probe.attended {
-            if onScreen() { read() }
+            if onScreen() {
+                guard uptime - previousDisplay >= policy.visible else { return }
+                previousDisplay = uptime
+                read()
+            }
             // The warning in the menu bar has to go once its reason does, even during a pause or without Ardia.
             else if organizer.trouble != nil, uptime - previousScan >= 60 {
                 previousScan = uptime
@@ -395,7 +462,9 @@ final class Runtime {
         self.interruptible = interruptible
         task = Task { [weak self] in
             guard let self else { return }
+            let profile = organizer.space?.profile
             await work(self)
+            if profile != organizer.space?.profile { findTools() }
             self.connected = probe.running
             self.away = !probe.frontmost
             self.byHand = false
@@ -574,12 +643,13 @@ final class Runtime {
     }
 
     func edit(_ change: (inout Settings) -> Void) {
-        let old = organizer.memory.settings
+        let old = organizer.settings
         // Only a change to what the model is told, or a pause, stops a request that is already on its way.
         if organizer.configure(change) { task?.cancel() }
         findTools()
-        if old.excluded != organizer.memory.settings.excluded { finding = false }
-        if old.enabled != organizer.memory.settings.enabled { clearCompletion() }
+        if old.excluded != organizer.settings.excluded { finding = false }
+        if old.enabled != organizer.settings.enabled { clearCompletion() }
+        if events != nil { monitor(probe.sample()) }
         now = Date()
     }
 
@@ -592,7 +662,7 @@ final class Runtime {
         edit {
             if !$0.excluded.contains(site) { $0.excluded.append(site); $0.excluded.sort() }
         }
-        return organizer.memory.settings.excluded.contains(site)
+        return organizer.settings.excluded.contains(site)
     }
 
     func toggle() { edit { $0.enabled.toggle() } }
@@ -602,14 +672,31 @@ final class Runtime {
 
     /// What the person types in the wishes field, exactly as it stands there, until it's saved.
     private var draft: String?
+    private var wishesProfile: String?
+    private var currentProfile: String? { organizer.hasProfileSettings ? organizer.space?.profile : nil }
+    func separateSettings(_ enabled: Bool) {
+        guard !organizer.busy else { return }
+        saveWishes()
+        organizer.useProfileSettings(enabled)
+        findTools()
+        refresh()
+    }
+
+    func merge(_ suggestion: GroupMerge) {
+        guard task == nil, !finding, organizer.draft == nil else { return }
+        begin(byHand: true) { runtime in
+            await runtime.organizer.merge(suggestion) { runtime.probe.sample() }
+        }
+    }
     @ObservationIgnored private var saving: Task<Void, Never>?
     /// True while the caret is in the field.
     @ObservationIgnored var writing = false { didSet { if !writing { saveWishes() } } }
 
     var wishes: String {
-        get { draft ?? organizer.memory.settings.preferences }
+        get { wishesProfile == currentProfile ? draft ?? organizer.settings.preferences : organizer.settings.preferences }
         set {
             guard newValue != wishes else { return }
+            wishesProfile = currentProfile
             draft = newValue
             saving?.cancel()
             saving = Task { [weak self] in
@@ -621,7 +708,7 @@ final class Runtime {
     /// Says so before the text gets too long, and what happens if it does.
     var wishesRoom: String? {
         let left = Settings.preferenceLimit - wishes.trimmingCharacters(in: .whitespacesAndNewlines).count
-        if left < 0 { return "\(counted(-left, "character")) too long. \(organizer.memory.settings.first.short) gets the first \(Settings.preferenceLimit)." }
+        if left < 0 { return "\(counted(-left, "character")) too long. \(organizer.settings.first.short) gets the first \(Settings.preferenceLimit)." }
         return left <= 30 ? "\(counted(left, "character")) left" : nil
     }
 
@@ -633,10 +720,11 @@ final class Runtime {
     }
 
     private func store(_ draft: String) {
+        guard currentProfile == wishesProfile else { self.draft = nil; return }
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         edit { $0.preferences = text }
         // The field shows what is saved again, unless that would take words away from the person.
-        if !writing && organizer.memory.settings.preferences == text { self.draft = nil }
+        if !writing && organizer.settings.preferences == text { self.draft = nil }
     }
 
     // MARK: Login item
@@ -672,11 +760,15 @@ final class Runtime {
     }
 
     private func prepareToQuit() {
+        updates.stop()
         quitting = true
         asked.removeAll()
         probe.onChange = nil
         probe.onInterrupt = nil
         timer?.invalidate()
+        eventWake?.cancel()
+        eventWake = nil
+        events?.stop()
         navigation?.cancel()
         dismissChoices()
     }

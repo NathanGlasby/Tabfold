@@ -273,6 +273,7 @@ public struct TabGroup: Equatable, Sendable, Identifiable {
 public struct Space: Equatable, Sendable {
     public var window: String { didSet { key = Privacy.digest(window + "|" + profile) } }
     public var profile: String { didSet { key = Privacy.digest(window + "|" + profile) } }
+    public var profileName: String?
     public var focused: Bool
     public var shown: Bool
     public var active: String?
@@ -466,6 +467,7 @@ public struct Workspace: Sendable {
                 var space = Space(window: wid, profile: profile, focused: focused, shown: shown,
                                   active: active, tabs: tabs, groups: groups, order: order, total: count)
                 guard keys.insert(space.key).inserted else { throw unclear }
+                space.profileName = raw["profileName"] as? String
                 space.fixed = fixed
                 result.append(space)
             }

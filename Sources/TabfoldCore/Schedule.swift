@@ -20,11 +20,22 @@ public struct Settings: Codable, Sendable, Equatable {
     private var localEnabled: Bool?
     private var grouping: GroupingMethod?
     private var rules: [SiteRule]?
+    private var saver: Bool?
+    private var learning: Bool?
+    var profiles: [String: Settings]?
+    public var batterySaver: Bool {
+        get { saver == true }
+        set { saver = newValue ? true : nil }
+    }
+    public var learnCorrections: Bool {
+        get { learning == true }
+        set { learning = newValue ? true : nil }
+    }
     public private(set) var resumeAt: Date?
     private enum CodingKeys: String, CodingKey {
         case cloudEnabled = "enabled"
         case localEnabled, grouping, rules, resumeAt, bursts, focus, shareTitles, excluded, revealInThaw
-        case related, colors, wishes, model, fallback, appleIntelligence
+        case related, colors, wishes, model, fallback, appleIntelligence, saver, learning, profiles
     }
 
     public var enabled: Bool {
@@ -117,7 +128,7 @@ public struct Settings: Codable, Sendable, Equatable {
     /// True when a request that is already on its way would no longer match these settings.
     func changesRequest(from old: Settings) -> Bool {
         shareTitles != old.shareTitles || excluded != old.excluded || preferences != old.preferences ||
-            method != old.method || (method == .rules && rules != old.rules)
+            learnCorrections != old.learnCorrections || method != old.method || (method == .rules && rules != old.rules)
     }
 }
 
@@ -347,7 +358,7 @@ public struct Watch: Codable, Sendable {
         }
         if settings.checksRelated,
            rules?.hasMatch(for: Set(pending.keys), among: options, in: space) ??
-               space.hasLikelyMatch(for: Set(pending.keys), among: options) {
+               space.hasLikelyMatch(for: Set(pending.keys), among: options, shareTitles: settings.shareTitles) {
             return Upcoming(trigger: .related, at: earliest)
         }
         return Upcoming(trigger: .hourly, at: max(earliest, lastReview.addingTimeInterval(Self.hour)))
@@ -455,6 +466,7 @@ public struct Entry: Identifiable, Codable, Sendable {
 
 public struct Memory: Codable, Sendable {
     public var settings = Settings()
+    var corrections: [Correction]?
     public var watches: [String: Watch] = [:]
     public var history: [Entry] = []
     public var lastAttempt: Date?
@@ -547,6 +559,7 @@ public struct Memory: Codable, Sendable {
     mutating func retract(_ line: UUID) { history.removeAll { $0.id == line } }
 
     public mutating func prune(at now: Date) {
+        corrections?.removeAll { !$0.valid(at: now) }
         watches = watches.filter { now.timeIntervalSince($0.value.lastSeen) < 30 * 86400 }
         attempts = attempts.filter { now.timeIntervalSince($0) < 7 * 86400 }
         undos.removeAll { !$0.valid(at: now) }

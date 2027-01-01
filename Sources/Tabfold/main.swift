@@ -251,7 +251,7 @@ final class TabfoldDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate,
         _ = add("Organize Now", #selector(organize), runtime.canOrganize && aware)
         add(runtime.undoTitle, #selector(undoGrouping(_:)), runtime.canUndoLatest).representedObject = runtime.organizer.latest?.entry
         menu.addItem(.separator())
-        _ = add(runtime.organizer.memory.settings.enabled ? "Pause Automatic Grouping" : "Resume Automatic Grouping",
+        _ = add(runtime.organizer.settings.enabled ? "Pause Automatic Grouping" : "Resume Automatic Grouping",
                 #selector(toggleGrouping), !runtime.organizer.settingsLocked && aware)
         _ = add("Settings…", #selector(settings))
         menu.addItem(.separator())

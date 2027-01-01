@@ -93,6 +93,7 @@ public final class Organizer {
     /// Who answered the last request, if someone had to step in for the model the person picked.
     public private(set) var helper: Model?
     /// What went wrong the last time a model was asked, until it works again.
+    @ObservationIgnored private var retryModel: [Model: Date] = [:]
     public private(set) var setbacks: [Model: Setback] = [:]
     private var ardiaTrouble: Trouble?
     private var modelTrouble: Trouble?
@@ -167,7 +168,7 @@ public final class Organizer {
     /// The tabs in the current window that are waiting for a look.
     public var fresh: Set<String> {
         guard let space, let waiting = memory.watches[space.key]?.pending, !waiting.isEmpty else { return [] }
-        return Set(memory.settings.automaticTabs(in: space).map(\.id)).intersection(waiting.keys).subtracting(placed)
+        return Set(settings.automaticTabs(in: space).map(\.id)).intersection(waiting.keys).subtracting(placed)
     }
     /// Tabs in the current window that are about to move once the person is back or the page is ready.
     public var waitingToMove: Int { fitting.reduce(0) { $0 + ($1.split().now?.ids.count ?? 0) } }
@@ -210,6 +211,10 @@ public final class Organizer {
     /// The window in front is one Tabfold leaves alone, such as a private one.
     public var elsewhere: Bool { space?.focused == false }
     /// A plan the person asked for by hand still has to go ahead. Even a pause doesn't change that.
+    public var hasPendingChanges: Bool {
+        busy || !held.isEmpty || sent != nil || draft != nil || memory.undos.contains { $0.restoring != nil }
+    }
+    public var hasCustomProfiles: Bool { memory.settings.profiles?.isEmpty == false }
     public var owesMoves: Bool { held.contains { $0.trigger == .manual } }
     public var canUndo: Bool { draft == nil && !phase.working && !settingsLocked && memory.undos.contains { $0.valid(at: clock()) } }
     /// Whether an activity line still has a way back, even if something else has to finish first.
@@ -243,13 +248,12 @@ public final class Organizer {
         // A plan that no longer fits is about to go.
         for job in held(in: space) where job.plan.fitted(to: space) == nil { watch.discount(job.made, since: job.earlier) }
         space.tabs.removeAll { tabs.contains($0.id) }
-        return watch.upcoming(in: space, settings: memory.settings, now: clock(), lastAttempt: memory.lastAttempt,
+        return watch.upcoming(in: space, settings: settings, now: clock(), lastAttempt: memory.lastAttempt,
                               notBefore: memory.retryAfter)
     }
 
     /// Exactly what "Organize now" would tell the model about this window.
     public var request: Review.Request? {
-        let settings = memory.settings
         guard !settingsLocked, settings.method != .rules, let space, let watch = memory.watches[space.key],
               let latest = lastReadiness, latest.key == space.key, latest.state.block != .hidden,
               checked.isSuperset(of: space.tabs.map(\.id)), checked.isSuperset(of: space.memberIDs) else { return nil }
@@ -408,20 +412,64 @@ public final class Organizer {
         settle(lastPresence)
     }
 
+    public var correctionCount: Int {
+        guard let profile = space?.profile else { return 0 }
+        let key = Privacy.digest(profile), now = clock()
+        return memory.corrections?.count { $0.profile == key && $0.valid(at: now) } ?? 0
+    }
+
+    public func forgetCorrections() {
+        guard let profile = space?.profile, settingsAreCurrent() else { return }
+        let key = Privacy.digest(profile)
+        let previous = memory
+        memory.corrections?.removeAll { $0.profile == key }
+        for index in memory.undos.indices where memory.undos[index].examples?.values.first?.profile == key {
+            memory.undos[index].examples = nil
+        }
+        if !persist() { memory = previous }
+    }
+
+    public var settings: Settings { memory.settings.effective(for: space?.profile) }
+    public var hasProfileSettings: Bool {
+        guard let profile = space?.profile else { return false }
+        return memory.settings.profiles?[Privacy.digest(profile)] != nil
+    }
+
+    public func useProfileSettings(_ enabled: Bool) {
+        guard !settingsLocked, !busy, draft == nil, let profile = space?.profile,
+              enabled != hasProfileSettings, settingsAreCurrent() else { return }
+        let before = memory.settings
+        let key = Privacy.digest(profile)
+        var profiles = before.profiles ?? [:]
+        profiles[key] = enabled ? settings : nil
+        memory.settings.profiles = profiles.isEmpty ? nil : profiles
+        guard persist() else { memory.settings = before; return }
+        for job in held where job.plan.before.profile == profile {
+            discard(job, "Profile settings changed before the tabs could move")
+        }
+        if sent?.plan.before.profile == profile { sent?.outdated = "Profile settings changed" }
+        forgive()
+        helper = nil
+        settle(lastPresence)
+        persist()
+    }
+
     /// Returns true when a request already on its way no longer fits the settings and should stop.
     @discardableResult
     public func configure(_ edit: (inout Settings) -> Void) -> Bool {
         guard !settingsLocked else { return false }
-        let old = memory.settings
+        let before = memory.settings
+        let old = settings
         var new = old
         edit(&new)
         guard new != old else { return false }
-        memory.settings = new
+        memory.settings.save(new, for: space?.profile)
         // They were asked to set everything again before this.
         if new.enabled && !old.enabled { memory.lost = nil }
         // Someone else gets to try, so what went wrong before no longer counts.
         let modelsChanged = new.models != old.models
         if modelsChanged {
+            retryModel.removeAll()
             forgive()
             helper = nil
         }
@@ -440,7 +488,7 @@ public final class Organizer {
         if new.excluded != old.excluded { show(whole) }
         if !phase.working { settle(lastPresence) }
         if !persist(), settingsLocked {
-            memory.settings = old
+            memory.settings = before
             if !phase.working { settle(lastPresence) }
             return phase == .thinking
         }
@@ -547,6 +595,12 @@ public final class Organizer {
     }
 
     private func show(_ raw: Space?) {
+        if let previous = whole, let raw, previous.profile != raw.profile {
+            if memory.settings.effective(for: previous.profile).models != memory.settings.effective(for: raw.profile).models {
+                forgive()
+                helper = nil
+            }
+        }
         whole = raw
         let target = raw.map(movable)
         if space != target { space = target }
@@ -635,6 +689,18 @@ public final class Organizer {
                 ids.formUnion(space.memberIDs)
             }
             apart.formIntersection(open)
+        }
+        if settings.learnCorrections, let previous = whole, previous.key == raw.key, !previous.groups.isEmpty {
+            let loose = previous.memberIDs.intersection(raw.tabs.map(\.id))
+            if !loose.isEmpty {
+                let sources = Dictionary(uniqueKeysWithValues: previous.groups.flatMap { group in
+                    group.members.map { ($0, group.id) }
+                })
+                for record in memory.undos where record.examples != nil && record.valid(at: now) {
+                    let pulled = loose.filter { sources[$0] == record.targets[$0] }
+                    memory.learn(record, loose: pulled, in: movable(raw), now: now)
+                }
+            }
         }
         show(raw)
         let target = movable(raw)
@@ -773,7 +839,7 @@ public final class Organizer {
     }
 
     private func anyoneReady() async -> Bool {
-        for model in memory.settings.models where await classifier.ready(model) { return true }
+        for model in settings.models where await classifier.ready(model) { return true }
         return false
     }
 
@@ -808,7 +874,15 @@ public final class Organizer {
     /// Goes through the chosen models until one has an answer. The next one is another request, so it only gets its turn
     /// while the person is still there and nothing is in the way.
     private func ask(_ review: Review, manual: Bool, presence: @MainActor () -> Presence, valid: () -> Bool) async throws -> Answer {
-        let models = memory.settings.models
+        let configured = settings.models
+        // A fallback has already proved it can answer. Avoid a known failing
+        // route on the next automatic check. Manual requests always try it.
+        let now = clock()
+        let available = configured.filter { model in
+            guard let until = retryModel[model] else { return true }
+            return until <= now || until.timeIntervalSince(now) > 3600
+        }
+        let models = manual || available.isEmpty ? configured : available
         var problems: [TabfoldError] = []
         for (index, model) in models.enumerated() {
             if model != .apple, problems.contains(where: \.isAboutCodex) { continue }
@@ -827,10 +901,15 @@ public final class Organizer {
             do {
                 // Nobody has to wait that long for the first if someone else can do it.
                 let answer = try await classifier.suggest(review, by: model, patience: index == models.count - 1 ? 90 : 45)
+                retryModel[model] = nil
                 setbacks[model] = nil
                 return answer
             } catch let error as TabfoldError where error.wait != nil {
                 guard valid() else { throw CancellationError() }
+                let delay = min(3600, max(300, error.wait ?? 300))
+                for candidate in configured where candidate == model || (error.isAboutCodex && candidate != .apple) {
+                    retryModel[candidate] = clock().addingTimeInterval(delay)
+                }
                 setbacks[model] = Setback(message: error.localizedDescription, when: clock())
                 problems.append(error)
             }
@@ -886,7 +965,7 @@ public final class Organizer {
         func reason(in space: Space) -> Trigger? {
             var space = space
             if !manual { space.tabs.removeAll { placed.contains($0.id) } }
-            return watch.trigger(in: space, settings: memory.settings, now: now, present: presence().engaged,
+            return watch.trigger(in: space, settings: settings, now: now, present: presence().engaged,
                                  lastAttempt: memory.lastAttempt, notBefore: memory.retryAfter, manual: manual)
         }
         guard reason(in: target) != nil else {
@@ -944,11 +1023,11 @@ public final class Organizer {
             draft = GroupingDraft(space: ready, suggestions: nil, rules: false, now: clock())
             return
         }
-        let rules = memory.settings.method == .rules
-        let matcher = rules ? memory.settings.matcher : nil
+        let rules = settings.method == .rules
+        let matcher = rules ? settings.matcher : nil
         let candidates = watch.candidates(in: ready, manual: manual, rules: matcher)
         var review = Review(space: target, tabs: candidates, fresh: Set(watch.pending.keys), trigger: trigger,
-                            shareTitles: memory.settings.shareTitles, preferences: memory.settings.preferences)
+                            shareTitles: settings.shareTitles, preferences: settings.preferences)
         review.previousLooks = watch.looked ?? [:]
         guard presence().awake, manual || presence().engaged else { return }
 
@@ -971,10 +1050,11 @@ public final class Organizer {
             let answer = try await ask(review, manual: manual, presence: presence, valid: valid)
             guard valid() else { throw CancellationError() }
             forgive()
-            by = turn == memory.settings.models.first ? nil : turn
+            by = turn == settings.models.first ? nil : turn
             unanswered = false
             covered = answer.covered ?? review.ids
-            plan = review.plan(answer)
+            let proposed = review.plan(answer)
+            plan = automatic && settings.learnCorrections ? memory.respectingCorrections(proposed, now: clock()) : proposed
         }
         helper = by
         let considered = candidates.filter { covered.contains($0.id) }
@@ -1014,7 +1094,9 @@ public final class Organizer {
     /// Moves what still fits the sidebar. If the person has stepped away or the page is busy, the
     /// finished plan waits for them. Throwing it away would mean asking for it again.
     private func carryOut(_ job: Held, byHand: Bool, presence: @MainActor () -> Presence, valid: () -> Bool) async throws {
-        let plan = job.plan
+        let local = memory.settings.effective(for: job.plan.before.profile)
+        let plan = job.trigger != .manual && !job.usesRules && local.learnCorrections
+            ? memory.respectingCorrections(job.plan, now: clock()) : job.plan
         drop(job)
         held.append(job)
         guard presence().awake, byHand || presence().engaged else { return }
@@ -1037,7 +1119,7 @@ public final class Organizer {
         var ready = live
         ready.tabs.removeAll { readiness.unavailable.contains($0.id) }
         func fit(_ space: Space) -> Plan? {
-            job.usesRules ? memory.settings.matcher.fitted(plan, to: space, apart: readiness.separate) : plan.fitted(to: space)
+            job.usesRules ? local.matcher.fitted(plan, to: space, apart: readiness.separate) : plan.fitted(to: space)
         }
         let whole = fit(live)?.split()
         guard let going = fit(ready)?.split().now else {
@@ -1060,7 +1142,7 @@ public final class Organizer {
         sent = Sent(plan: going, later: whole?.later, busy: whole?.now?.without(going.ids), job: job, byHand: byHand, when: clock())
         // A lost reply can hide a success, and Ardia may refuse a detail such as an icon. So the reply
         // doesn't count. Only the sidebar shows what happened.
-        _ = try? await browser.apply(going.operations(colored: memory.settings.colorsGroups))
+        _ = try? await browser.apply(going.operations(colored: local.colorsGroups))
         let result = try await verify()
         if let sent { confirm(sent, in: result, aloud: true) }
     }
@@ -1120,6 +1202,15 @@ public final class Organizer {
             : grouped
         let entry = Entry(message, when: sent.when, trigger: trigger, moved: count, groups: record.names,
                           changes: plan.changes(in: record), standIn: sent.job.by)
+        if !sent.job.usesRules, memory.settings.effective(for: raw.profile).learnCorrections {
+            let names = Dictionary(uniqueKeysWithValues: after.groups.map { ($0.id, $0.name) })
+            var examples: [String: Correction] = [:]
+            for tab in plan.before.tabs {
+                guard let target = record.targets[tab.id], let name = names[target] else { continue }
+                examples[tab.id] = Correction(tab, group: name, profile: raw.profile, now: sent.when)
+            }
+            record.examples = examples.isEmpty ? nil : examples
+        }
         record.entry = entry.id
         let ours = memory.undos.reduce(into: Set<String>()) { $0.formUnion($1.ours) }.intersection(record.order)
         record.made = ours.isEmpty ? nil : ours
@@ -1237,6 +1328,7 @@ public final class Organizer {
             _ = memory.observe(movable(space), now: clock())
             memory.watches[space.key]?.protected.formUnion(loose)
             memory.watches[space.key]?.settle(loose)
+            memory.learn(record, loose: loose, in: movable(space), now: clock())
             restored.formUnion(loose)
         }
         show(updated.visible(last: lastFocused))
@@ -1379,7 +1471,7 @@ public final class Organizer {
             }
             let state = try await state(of: raw, loudly: true)
             let live = movable(raw, confirmedBy: state)
-            let plan = try draft.checked(choice, live: live, state: state, now: clock(), rules: memory.settings.matcher)
+            let plan = try draft.checked(choice, live: live, state: state, now: clock(), rules: settings.matcher)
             guard generation == version, presence().awake, self.draft?.id == draft.id, !Task.isCancelled,
                   sent == nil, settingsAreCurrent(), persist() else { throw CancellationError() }
             self.draft = nil
@@ -1390,7 +1482,7 @@ public final class Organizer {
                            usesRules: draft.usesRules, updateIcons: !draft.picking, line: draft.line)
             phase = .applying
             sent = Sent(plan: plan, later: nil, busy: nil, job: job, byHand: true, when: clock())
-            _ = try? await browser.apply(plan.operations(colored: memory.settings.colorsGroups, updateIcons: !draft.picking))
+            _ = try? await browser.apply(plan.operations(colored: settings.colorsGroups, updateIcons: !draft.picking))
             let result = try await verify()
             if let sent { confirm(sent, in: result, aloud: true) }
         } catch {
@@ -1423,6 +1515,55 @@ public final class Organizer {
             return Day(date: date, runs: memory.attempts.count { calendar.isDate($0, inSameDayAs: date) },
                        moved: memory.history.filter { $0.undone != true && calendar.isDate($0.when, inSameDayAs: date) }
                            .reduce(0) { $0 + $1.moved })
+        }
+    }
+}
+
+extension Organizer {
+    @discardableResult
+    public func merge(_ suggestion: GroupMerge, presence: @MainActor () -> Presence) async -> Bool {
+        guard !busy, !lost, draft == nil, sent == nil, settingsAreCurrent(), presence().awake,
+              space?.cleanupSuggestions.contains(suggestion) == true else { return false }
+        busy = true
+        defer { busy = false; settle(presence()) }
+        let version = generation
+        let stale = "The groups changed or a tab is busy. Check the sidebar and try again."
+        do {
+            let snapshot = try await read(loudly: true)
+            guard let raw = snapshot.visible(last: lastFocused), raw.key == suggestion.key else {
+                say(stale)
+                return false
+            }
+            let state = try await state(of: raw, loudly: true)
+            let live = movable(raw, confirmedBy: state)
+            guard state.block == nil, suggestion.members.isDisjoint(with: state.unavailable),
+                  suggestion.members.isDisjoint(with: state.busyMembers), live.cleanupSuggestions.contains(suggestion),
+                  generation == version, settingsAreCurrent(), !Task.isCancelled, presence().awake else {
+                show(raw)
+                say(stale)
+                return false
+            }
+            phase = .applying
+            let source = suggestion.source, destination = suggestion.destination
+            _ = try? await browser.apply([.move(tabs: source.members, group: destination.id)])
+            let updated = try await verify()
+            guard let after = updated.spaces.first(where: { $0.key == suggestion.key }) else {
+                say(Self.unchecked)
+                return false
+            }
+            observe(updated, selecting: after, now: clock(), engaged: false)
+            let combined = after.groups.first { $0.id == destination.id }
+            guard let combined, suggestion.members.isSubset(of: combined.members),
+                  !after.groups.contains(where: { $0.id == source.id }) else {
+                say("Ardia didn’t confirm the full merge. Check the sidebar.")
+                return false
+            }
+            let message = "Merged \(source.members.count) \(source.members.count == 1 ? "tab" : "tabs") into \(destination.name)."
+            finish(Entry(message, when: clock(), trigger: .manual), note: message)
+            return true
+        } catch {
+            say(phase.moving ? Self.unchecked : "Ardia didn’t answer. No merge was requested.")
+            return false
         }
     }
 }

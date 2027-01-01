@@ -1,13 +1,12 @@
 import Foundation
 
-/// A quick local guess at whether two tabs belong together. It only decides how soon to ask
-/// a model. It never groups anything, and the titles it compares aren't stored or sent.
+/// Local hints for scheduling and choosing groups to offer. They never move a tab.
 enum Likeness {
     /// Two pages here often share nothing but the address, so their titles have to agree as well.
     private static let broad: Set<String> = [
         "google.com", "bing.com", "duckduckgo.com", "kagi.com", "ecosia.org", "search.brave.com", "yahoo.com",
         "youtube.com", "reddit.com", "wikipedia.org", "x.com", "twitter.com", "facebook.com", "instagram.com",
-        "tiktok.com", "medium.com", "github.com", "amazon.com", "ebay.com", "chatgpt.com", "claude.ai", "perplexity.ai"
+        "tiktok.com", "medium.com", "github.com", "gitlab.com", "bitbucket.org", "amazon.com", "ebay.com", "chatgpt.com", "claude.ai", "perplexity.ai"
     ]
     /// Words that turn up in titles everywhere.
     private static let filler: Set<String> = [
@@ -52,24 +51,28 @@ enum Likeness {
 
 extension Space {
     /// True when one of the waiting tabs resembles another loose tab or an existing group.
-    func hasLikelyMatch(for fresh: Set<String>, among candidates: [Tab]) -> Bool {
+    func hasLikelyMatch(for fresh: Set<String>, among candidates: [Tab], shareTitles: Bool = true) -> Bool {
+        func terms(_ tab: Tab) -> Set<String> {
+            guard shareTitles, let title = Privacy.modelTitle(tab.title) else { return [] }
+            return Likeness.words(title, site: tab.site)
+        }
         // A single new tab can match the first loose one. Read the rest of the titles only as needed.
         let waiting = candidates.filter { fresh.contains($0.id) }.map {
-            (tab: $0, words: Likeness.words($0.title, site: $0.site))
+            (tab: $0, words: terms($0))
         }
         guard !waiting.isEmpty else { return false }
         func resembles(_ tab: Tab, loose: Bool) -> Bool {
             if waiting.contains(where: {
                 (!loose || tab.id != $0.tab.id) && Likeness.sameSite(tab.site, $0.tab.site)
             }) { return true }
-            let words = Likeness.words(tab.title, site: tab.site)
+            let words = terms(tab)
             return waiting.contains { (!loose || tab.id != $0.tab.id) && Likeness.agree(words, $0.words) }
         }
         if candidates.contains(where: { resembles($0, loose: true) }) { return true }
         // A model can't put the new tab in a group outside this request.
         // Matching local rules have their own trigger and can use the whole sidebar.
-        return destinations.prefix(Review.destinationLimit).contains { group in
-            let name = Likeness.words(group.name)
+        return modelDestinations(for: candidates, fresh: fresh, shareTitles: shareTitles).contains { group in
+            let name = Likeness.words(group.offered)
             if waiting.contains(where: { !name.isDisjoint(with: $0.words) }) { return true }
             return group.tabs.contains {
                 // Excluded pages are still listed in the menu, but can't bring a review forward.

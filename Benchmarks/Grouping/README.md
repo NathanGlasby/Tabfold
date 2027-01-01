@@ -72,3 +72,46 @@ swiftc -swift-version 6 -O -whole-module-optimization -num-threads 3 -parse-as-l
 ```
 
 The timing tool reports median and p95 microseconds per operation over 21 samples after warm-up. It leaves out model calls, browser I/O and fixture construction. Compare equal workloads on the same Mac and check the result column before comparing times.
+
+## Test public pages in a separate Ardia window
+
+These opt-in tests use the installed Ardia app on macOS. They never need your usual browser profile. The timing test reads the sidebar and readiness state 30 times, then asks Apple Intelligence to sort the same seven loaded pages three times. It reports failures and exact project matches. It doesn't call a cloud model. Treat this as a regression check on one window, not a general accuracy score.
+
+Use Node, the installed Ardia CLI and a trusted local checkout of Ardia with its desktop benchmark driver. From the Tabfold root, set `ARDIA_SOURCE` to that checkout. This creates a new temporary session and grants the installed CLI access to that session only.
+
+```sh
+d="$(mktemp -d /private/tmp/tf15.XXXXXX)"
+mkdir -m 700 "$d/Ardia"
+node --input-type=module - "$d/Ardia" "$(command -v ardia)" "$ARDIA_SOURCE" <<'JS'
+import fs from 'node:fs'
+import {pathToFileURL} from 'node:url'
+const [dir, cli, source] = process.argv.slice(2)
+const driver = await import(pathToFileURL(source + '/scripts/perf/desktop/driver.mjs'))
+const urls = ['https://www.swift.org/', 'https://www.swift.org/documentation/',
+  'https://github.com/swiftlang/swift', 'https://docs.python.org/3/',
+  'https://www.python.org/', 'https://github.com/python/cpython', 'https://example.org/']
+const s = driver.gpuiSeedSession(urls[0])
+s.tabs = urls.map((url, i) => ({...s.tabs[0], id: i ? 't-bench-' + i : 't-seed', title: '', url}))
+s.windows[0].tabIds = s.tabs.map(t => t.id)
+fs.writeFileSync(dir + '/session.json', JSON.stringify(s), {flag: 'wx'})
+driver.readyForGpui(dir, driver.benchClientKey(cli))
+JS
+open -gn --env "ARDIA_DATA_DIR=$d/Ardia" /Applications/Ardia.app --args \
+    --no-onboarding --no-default-browser-check --data-dir="$d/Ardia"
+```
+
+Wait for the spare window, visit each tab there so Ardia loads the titles, then select the first tab. Keep the window visible. Each command below uses the same shell variable. For the event test, switch tabs in that window within 30 seconds, then return to the first tab.
+
+```sh
+TABFOLD_PUBLIC_FIXTURE="$d/Ardia" swift test --filter publicPageTiming
+TABFOLD_EVENT_ARDIA="$d/Ardia" swift test --filter liveSpareEventDelivery
+```
+
+The next two tests **move tabs**. The first groups and undoes. The second creates two Python groups, merges them and leaves the result in the test window. Run it last. The original page order, title text and redirects can change as websites evolve.
+
+```sh
+TABFOLD_SPARE_ARDIA="$d/Ardia" swift test --filter groupAndUndoInASpareArdia
+TABFOLD_PUBLIC_FIXTURE="$d/Ardia" TABFOLD_MERGE_FIXTURE=1 swift test --filter mergeInSpareWindow
+```
+
+Quit the spare instance when you're done. The temporary directory contains its browser data.

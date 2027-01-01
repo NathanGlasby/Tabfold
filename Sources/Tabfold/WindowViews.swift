@@ -124,6 +124,7 @@ struct OverviewView: View {
                     HStack {
                         Text(runtime.windowTitle)
                         Spacer()
+                        CleanupButton(runtime: runtime, space: space)
                         Button("Pick Tabs…") { runtime.choose(.pick) }.disabled(!runtime.canPick).buttonStyle(.link)
                         Text(counted(space.total, "tab")).font(.callout).monospacedDigit().foregroundStyle(.secondary)
                     }
@@ -263,7 +264,7 @@ struct EntryRow: View {
 
 extension Runtime {
     func binding(_ property: WritableKeyPath<TabfoldCore.Settings, Bool>) -> Binding<Bool> {
-        Binding(get: { self.organizer.memory.settings[keyPath: property] },
+        Binding(get: { self.organizer.settings[keyPath: property] },
                 set: { value in self.edit { $0[keyPath: property] = value } })
     }
 }
@@ -272,15 +273,16 @@ struct SettingsView: View {
     let runtime: Runtime
 
     var body: some View {
-        let on = runtime.organizer.memory.settings.enabled, locked = runtime.organizer.settingsLocked
+        let on = runtime.organizer.settings.enabled, locked = runtime.organizer.settingsLocked
         Form {
+            ProfileSection(runtime: runtime)
             Section {
                 Toggle(isOn: runtime.binding(\.enabled)) {
                     Text("Group tabs automatically")
                     Text("Tabfold looks once an hour while you browse, and only if there’s something new.")
                 }
             }.disabled(locked)
-            ModelSection(runtime: runtime).disabled(locked)
+            ModelSection(runtime: runtime).id(runtime.organizer.space?.profile).disabled(locked)
             Section {
                 Toggle(isOn: runtime.binding(\.checksRelated)) {
                     Text("Related tabs")
@@ -300,7 +302,10 @@ struct SettingsView: View {
                 Text("Automatic AI runs are at least ten minutes apart. None happen while you’re away, in another app or watching a video.")
             }.disabled(!on || locked)
             Section {
-                if runtime.organizer.memory.settings.method != .rules { WishesField(runtime: runtime) }
+                if runtime.organizer.settings.method != .rules {
+                    WishesField(runtime: runtime).id(runtime.organizer.space?.profile)
+                    LearningControls(runtime: runtime)
+                }
                 Toggle(isOn: runtime.binding(\.colorsGroups)) {
                     Text("Color new groups by topic")
                     Text("Music turns pink and code turns blue, for example. Existing groups keep their color.")
@@ -308,8 +313,9 @@ struct SettingsView: View {
             } header: {
                 Text("How groups are made")
             } footer: {
-                if runtime.organizer.memory.settings.method != .rules { Text("Your wishes go along with every AI run.") }
+                if runtime.organizer.settings.method != .rules { Text("Your wishes go along with every AI run.") }
             }.disabled(locked)
+            MacSettings(runtime: runtime)
             Section("Menu bar") {
                 MarkLegend()
                 LabeledContent {
@@ -354,7 +360,7 @@ struct ModelSection: View {
     let runtime: Runtime
 
     var body: some View {
-        let settings = runtime.organizer.memory.settings, apple = runtime.appleNote
+        let settings = runtime.organizer.settings, apple = runtime.appleNote
         Section {
             Picker("Group with", selection: Binding(get: { settings.method }, set: { method in runtime.edit { $0.method = method } })) {
                 ForEach(GroupingMethod.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -368,7 +374,7 @@ struct ModelSection: View {
             Text("Grouping")
         } footer: {
             switch settings.method {
-            case .chatGPT: Text("ChatGPT models usually share one allowance. Apple Intelligence can step in when it runs out.")
+            case .chatGPT: Text("ChatGPT models usually share one allowance. Automatic runs skip a model for a while if it fails. Organize Now tries your first choice again.")
             case .apple: Text(runtime.setback(of: .apple) ?? apple.words)
             case .rules: Text("Only exact sites in your rules can move automatically. Tabfold won’t ask an AI model.")
             }
@@ -428,7 +434,7 @@ struct PrivacyView: View {
     var body: some View {
         Form {
             Section {
-                let method = runtime.organizer.memory.settings.method
+                let method = runtime.organizer.settings.method
                 if method == .rules {
                     Text("Site rules match the sites you choose on this Mac.")
                 } else {
@@ -441,9 +447,9 @@ struct PrivacyView: View {
                 }
                 }
             } header: {
-                Text(runtime.organizer.memory.settings.method == .chatGPT ? "What gets sent" : "Local grouping")
+                Text(runtime.organizer.settings.method == .chatGPT ? "What gets sent" : "Local grouping")
             } footer: {
-                Text(Self.summary(runtime.organizer.memory.settings))
+                Text(Self.summary(runtime.organizer.settings))
             }
             Section {
                 HStack {
@@ -451,7 +457,7 @@ struct PrivacyView: View {
                     Button("Add", action: add).secondaryAction().disabled(entry.isEmpty)
                 }
                 if error { Text("Type a site name, such as example.com.").foregroundStyle(.orange).font(.callout) }
-                ForEach(runtime.organizer.memory.settings.excluded, id: \.self) { site in
+                ForEach(runtime.organizer.settings.excluded, id: \.self) { site in
                     LabeledContent(site) {
                         Button { runtime.edit { $0.excluded.removeAll { $0 == site } } } label: {
                             Label("Stop skipping \(site)", systemImage: "xmark.circle.fill").labelStyle(.iconOnly)

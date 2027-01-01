@@ -67,7 +67,20 @@ public struct Review: Sendable {
 
     public var ids: Set<String> { Set(tabs.map(\.id)) }
     static let destinationLimit = 40
-    public var available: [TabGroup] { Array(space.destinations.prefix(Self.destinationLimit)) }
+    private var offeredIDs: Set<String>?
+    public var available: [TabGroup] {
+        if let offeredIDs { return space.destinations.filter { offeredIDs.contains($0.id) } }
+        return space.modelDestinations(for: tabs, fresh: trigger == .manual ? [] : fresh, shareTitles: shareTitles)
+    }
+
+    /// Smaller Apple requests can drop pages but must never disclose a new
+    /// group or change which existing group the planner accepts by name.
+    func subset(_ indices: [Int]) -> Review {
+        var copy = self
+        if space.groups.count > Self.destinationLimit { copy.offeredIDs = Set(available.map(\.id)) }
+        copy.tabs = indices.map { tabs[$0] }
+        return copy
+    }
 
     /// Everything a model is told about the browser. The Privacy pane shows this same value.
     public struct Request: Encodable, Equatable, Sendable {
@@ -129,6 +142,8 @@ public struct Review: Sendable {
             instructions += "\nThe person's own wishes for grouping, which come before the advice above: \(wishes)\n"
             instructions += "Whatever they say, a name has at most 32 characters and the reply is JSON that fits the schema.\n"
         }
+        let request = self.request
+        if let hint = request.projectHint { instructions += "\n" + hint + "\n" }
         instructions += "\nData:\n"
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
@@ -160,7 +175,9 @@ public struct Review: Sendable {
     /// The model provides labels and small integers. It cannot choose an Ardia
     /// operation, specify a browser identifier or add command-line arguments.
     public func plan(_ answer: Answer) -> Plan {
-        plan(for: answer.groups.prefix(32), destinations: available)
+        let destinations = available
+        let proposed = plan(for: answer.groups.prefix(32), destinations: destinations)
+        return checkingProjects(proposed, destinations: destinations)
     }
 
     /// Local rules can reference a destination beyond the model's request.
@@ -425,6 +442,7 @@ public struct UndoRecord: Codable, Sendable {
     var windows: [String: String]?
     /// Tabs Ardia was asked to put back, until a fresh sidebar shows the result.
     var restoring: Set<String>?
+    var examples: [String: Correction]?
 
     func valid(at now: Date) -> Bool { now.timeIntervalSince(when) <= 7 * 86400 }
 

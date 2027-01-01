@@ -24,10 +24,12 @@ struct SiteRulesTests {
     }
 
     @Test func allLocalDestinationsAreAvailableWithoutExtendingTheModelRequest() throws {
-        let groups = (1...45).map { group("r\($0)", "Reference \($0)", [tab(100 + $0)]) }
+        // All 46 groups mention this site. Only local rules can reach the last one.
+        let groups = (1...45).map { group("r\($0)", "Reference \($0)", [tab(100 + $0, site: "maps.example")]) }
         let s = window(["maps.example"], groups: groups + [coast])
         let request = review(s)
         #expect(request.request.existing.count == 40)
+        #expect(request.available == Array(groups.prefix(40)))
         let model = request.plan(Answer(groups: [Suggestion(name: coast.name, tabs: [1])]))
         #expect(model.moves.isEmpty)
         let plan = try SiteRules([weekend()]).plan(for: request, apart: [])

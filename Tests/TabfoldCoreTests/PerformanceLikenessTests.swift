@@ -50,7 +50,10 @@ struct PerformanceLikenessTests {
         func next(_ space: Space, _ settings: Settings = Settings()) -> Trigger? {
             watch.upcoming(in: space, settings: settings, now: time(30), lastAttempt: nil)?.trigger
         }
-        #expect(next(live) == .hourly)
+        #expect(next(live) == .related)
+        let review = Review(space: live, tabs: live.tabs, fresh: ["t1"], trigger: .related, shareTitles: true)
+        #expect(review.available.last?.id == "trip")
+        #expect(review.available.count == 40)
 
         var local = Settings()
         local.method = .rules
@@ -58,7 +61,8 @@ struct PerformanceLikenessTests {
         #expect(next(live, local) == .related)
 
         // A destination that can't take tabs doesn't use one of the forty places.
-        live.groups[0].available = false
-        #expect(next(live) == .related)
+        live.groups[40].available = false
+        #expect(next(live) == .hourly)
+        #expect(live.modelDestinations(for: live.tabs, fresh: ["t1"], shareTitles: true) == other)
     }
 }
